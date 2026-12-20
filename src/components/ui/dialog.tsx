@@ -11,20 +11,77 @@ type DialogProps = Readonly<{
   children: ReactNode;
 }>;
 
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
 export function Dialog({ children, description, onClose, open, title }: DialogProps) {
   const titleId = useId();
   const descriptionId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const focusOutsidePanel = !(active instanceof Node) || !panel.contains(active);
+
+      if (event.shiftKey && (active === first || focusOutsidePanel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || focusOutsidePanel)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     closeButtonRef.current?.focus();
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, open]);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -32,7 +89,7 @@ export function Dialog({ children, description, onClose, open, title }: DialogPr
     <div
       className="dialog-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) onCloseRef.current();
       }}
     >
       <section
@@ -40,7 +97,9 @@ export function Dialog({ children, description, onClose, open, title }: DialogPr
         aria-labelledby={titleId}
         aria-modal="true"
         className="dialog-panel"
+        ref={panelRef}
         role="dialog"
+        tabIndex={-1}
       >
         <div className="dialog-heading">
           <div>
@@ -50,7 +109,7 @@ export function Dialog({ children, description, onClose, open, title }: DialogPr
           <button
             aria-label="Close dialog"
             className="icon-button"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             ref={closeButtonRef}
             type="button"
           >
