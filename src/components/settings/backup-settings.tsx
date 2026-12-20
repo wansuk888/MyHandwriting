@@ -70,14 +70,14 @@ export function BackupSettings() {
     } catch {
       setStorage({ usage: null, quota: null });
     }
-  }, [refreshLocalInfo]);
+  }, []);
 
   useEffect(() => {
     void refreshLocalInfo();
     const handleSyncStatus = () => void refreshLocalInfo();
     window.addEventListener("myhandwriting:sync-status", handleSyncStatus);
     return () => window.removeEventListener("myhandwriting:sync-status", handleSyncStatus);
-  }, []);
+  }, [refreshLocalInfo]);
 
   const handleExport = async () => {
     setBusy(true);
