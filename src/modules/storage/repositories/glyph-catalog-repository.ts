@@ -21,7 +21,7 @@ export class DexieGlyphCatalogRepository implements GlyphCatalogRepository {
 
   async create(glyph: GlyphCatalog): Promise<void> {
     assertUuid(glyph.id, "Glyph catalog id");
-    const saved = { ...glyph, revision: glyph.revision ?? 1 };
+    const saved = { ...glyph };
     await this.database.glyphCatalog.add(saved);
     await enqueueSyncOperation({ entityType: "glyphCatalog", entityId: saved.id, operation: "create", baseRevision: 0, snapshot: { metadata: saved as unknown as Record<string, unknown>, strokePayload: null } }, this.database);
   }
@@ -48,7 +48,7 @@ export class DexieGlyphCatalogRepository implements GlyphCatalogRepository {
       ...current,
       ...changes,
       id: current.id,
-      revision: (current.revision ?? 0) + 1,
+      ...(current.revision !== undefined ? { revision: current.revision + 1 } : {}),
     };
     await this.database.glyphCatalog.put(updated);
     await enqueueSyncOperation({ entityType: "glyphCatalog", entityId: id, operation: "update", baseRevision: current.revision ?? 0, snapshot: { metadata: updated as unknown as Record<string, unknown>, strokePayload: null } }, this.database);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MyHandwritingDatabase } from "@/modules/storage/db";
-import { enqueueSyncOperation, setSyncEnabled } from "@/modules/storage/sync-outbox-repository";
-import { syncNow } from "@/modules/sync/sync-engine";
+import { MyHandwritingDatabase } from "../../src/modules/storage/db";
+import { enqueueSyncOperation, setSyncEnabled } from "../../src/modules/storage/sync-outbox-repository";
+import { syncNow } from "../../src/modules/sync/sync-engine";
 
 describe("Cloud Sync engine safeguards", () => {
   let database: MyHandwritingDatabase;

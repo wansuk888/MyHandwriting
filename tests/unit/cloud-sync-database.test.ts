@@ -4,7 +4,7 @@ import {
   DATABASE_SCHEMA_VERSION,
   MyHandwritingDatabase,
   SCHEMA_V2,
-} from "@/modules/storage/db";
+} from "../../src/modules/storage/db";
 
 describe("Cloud Sync IndexedDB schema", () => {
   let database: MyHandwritingDatabase | undefined;

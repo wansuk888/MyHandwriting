@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MyHandwritingDatabase } from "@/modules/storage/db";
+import { MyHandwritingDatabase } from "../../src/modules/storage/db";
 import {
   calculateNextAttemptAt,
   calculateRetryDelayMs,
@@ -7,7 +7,7 @@ import {
   getSyncQueueSummary,
   isSyncEnabled,
   setSyncEnabled,
-} from "@/modules/storage/sync-outbox-repository";
+} from "../../src/modules/storage/sync-outbox-repository";
 
 describe("Sync outbox", () => {
   let database: MyHandwritingDatabase;

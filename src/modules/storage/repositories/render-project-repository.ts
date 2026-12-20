@@ -26,9 +26,12 @@ export class DexieRenderProjectRepository implements RenderProjectRepository {
       throw new Error("Render project dataset revision must be a non-negative integer.");
     }
     const current = await this.database.renderProjects.get(project.id);
+    const nextRevision = current?.revision ?? project.revision;
     const saved: RenderProject = {
       ...project,
-      revision: current ? (current.revision ?? 0) + 1 : 1,
+      ...(nextRevision !== undefined
+        ? { revision: current ? nextRevision + 1 : nextRevision }
+        : {}),
     };
     await this.database.renderProjects.put(saved);
     await enqueueSyncOperation({ entityType: "renderProject", entityId: project.id, operation: current ? "update" : "create", baseRevision: current?.revision ?? 0, snapshot: { metadata: saved as unknown as Record<string, unknown>, strokePayload: null } }, this.database);
