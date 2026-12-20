@@ -1,7 +1,7 @@
 import type { GlyphCatalog, UUID } from "../../glyphs/glyph-types";
 import { assertUuid } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
-import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
+import { enqueueSyncOperation } from "../sync-outbox-repository";
 
 export type GlyphCatalogUpdate = Partial<
   Omit<GlyphCatalog, "id" | "createdAt">

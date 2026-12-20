@@ -7,7 +7,7 @@ import type {
 import { assertUuid, createIsoTimestamp } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
 import { validateStrokePayload } from "./stroke-validation";
-import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
+import { enqueueSyncOperation } from "../sync-outbox-repository";
 
 export type GlyphSampleUpdate = Partial<
   Pick<
