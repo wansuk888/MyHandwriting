@@ -73,7 +73,7 @@ export function BackupSettings() {
   }, []);
 
   useEffect(() => {
-    void refreshLocalInfo();
+    void Promise.resolve().then(refreshLocalInfo);
     const handleSyncStatus = () => void refreshLocalInfo();
     window.addEventListener("myhandwriting:sync-status", handleSyncStatus);
     return () => window.removeEventListener("myhandwriting:sync-status", handleSyncStatus);
@@ -182,7 +182,7 @@ export function BackupSettings() {
           <span className="settings-section-icon" aria-hidden="true">⇄</span>
           <div>
             <h2 id="backup-title">Backup and restore</h2>
-            <p>Export a private copy of this device's dataset or restore it from a backup ZIP.</p>
+            <p>Export a private copy of this device&apos;s dataset or restore it from a backup ZIP.</p>
           </div>
         </div>
         <Card className="settings-card backup-card">
@@ -318,7 +318,7 @@ export function BackupSettings() {
         <Card className="settings-card backup-danger-card">
           <div>
             <strong>Delete all local MyHandwriting data</strong>
-            <p>This clears local records and Sync queue metadata in this browser. Your Cloud data is not deleted. The device's Sync is paused after this action.</p>
+            <p>This clears local records and Sync queue metadata in this browser. Your Cloud data is not deleted. The device&apos;s Sync is paused after this action.</p>
           </div>
           <Button disabled={busy} onClick={() => void handleDeleteLocal()} type="button" variant="danger">
             Delete local data
