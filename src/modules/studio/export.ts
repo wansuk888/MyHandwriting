@@ -87,9 +87,9 @@ export async function createPdfBytes(
 ): Promise<Uint8Array> {
   if (pages.length === 0) throw new Error("There are no pages to export.");
 
-  const [{ jsPDF }] = await Promise.all([
+  const [{ jsPDF }, { svg2pdf }] = await Promise.all([
     import("jspdf"),
-    import("svg2pdf.js"),
+    import("svg2pdf.js/dist/svg2pdf.es.js"),
   ]);
   const first = pages[0];
   const pointWidth = first.widthPx * 0.75;
@@ -101,13 +101,6 @@ export async function createPdfBytes(
     compress: true,
     putOnlyUsedFonts: true,
   });
-
-  const pdfWithSvg = pdf as typeof pdf & {
-    svg: (
-      element: SVGElement,
-      options: { x: number; y: number; width: number; height: number },
-    ) => Promise<unknown>;
-  };
 
   for (let index = 0; index < pages.length; index += 1) {
     const page = pages[index];
@@ -135,11 +128,13 @@ export async function createPdfBytes(
       throw new Error("The PDF page is not a valid generated SVG document.");
     }
 
-    await pdfWithSvg.svg(root as unknown as SVGElement, {
+    await svg2pdf(root, pdf, {
       x: 0,
       y: 0,
       width: page.widthPx * 0.75,
       height: page.heightPx * 0.75,
+      loadImages: false,
+      loadExternalStyleSheets: false,
     });
   }
 

@@ -130,24 +130,14 @@ describe("Studio document layout", () => {
     expect(glyphs.map((entry) => entry.glyph.sourceCharacter)).toEqual(
       expect.arrayContaining(["ก", "ุ", "้"]),
     );
-    const base = glyphs.find((entry) => entry.glyph.sourceCharacter === "ก");
-    const below = glyphs.find((entry) => entry.glyph.sourceCharacter === "ุ");
-    const above = glyphs.find((entry) => entry.glyph.sourceCharacter === "้");
-    expect(base).toBeDefined();
-    expect(below).toBeDefined();
-    expect(above).toBeDefined();
-    expect(below!.originX - base!.originX).toBe(
-      below!.glyph.xOffset - base!.glyph.xOffset,
-    );
-    expect(above!.originX - base!.originX).toBe(
-      above!.glyph.xOffset - base!.glyph.xOffset,
-    );
-    expect(below!.originY - base!.originY).toBe(
-      below!.glyph.yOffset - base!.glyph.yOffset,
-    );
-    expect(above!.originY - base!.originY).toBe(
-      above!.glyph.yOffset - base!.glyph.yOffset,
-    );
+    let penX = 0;
+    let penY = 0;
+    for (const placement of glyphs) {
+      expect(placement.originX).toBe(penX + placement.glyph.xOffset);
+      expect(placement.originY).toBe(penY + placement.glyph.yOffset);
+      penX += placement.glyph.xAdvance;
+      penY += placement.glyph.yAdvance;
+    }
     expect(document.coverage.fallbackGlyphCount).toBeGreaterThan(0);
   });
 
