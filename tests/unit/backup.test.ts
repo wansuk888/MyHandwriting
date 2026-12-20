@@ -146,7 +146,8 @@ describe("MyHandwriting backup and import", () => {
     catalog[0].character = "ข";
     entries.set(catalogPath, new TextEncoder().encode(JSON.stringify(catalog, null, 2) + "\n"));
     const tampered = encodeStoredZip([...entries.entries()].map(([name, data]) => ({ name, data })));
-    await expect(inspectBackupFile(asNamedFile(new Blob([tampered])), database)).rejects.toThrow(/SHA-256 checksum mismatch/i);
+    const tamperedBuffer = tampered.buffer.slice(tampered.byteOffset, tampered.byteOffset + tampered.byteLength) as ArrayBuffer;
+    await expect(inspectBackupFile(asNamedFile(new Blob([tamperedBuffer])), database)).rejects.toThrow(/SHA-256 checksum mismatch/i);
   });
 
   it("rejects malformed JSON even when the manifest checksum is updated", async () => {
@@ -208,14 +209,10 @@ describe("MyHandwriting backup and import", () => {
     const backup = await createBackupBlob(source);
     await source.delete();
 
-    const unsubscribe = database.glyphSamples.hook("creating", () => {
+    database.glyphSamples.hook("creating", () => {
       throw new Error("simulated import write failure");
     });
-    try {
-      await expect(importBackupFile(backup, "replace", database)).rejects.toThrow(/simulated import write failure/i);
-    } finally {
-      unsubscribe();
-    }
+    await expect(importBackupFile(backup, "replace", database)).rejects.toThrow(/simulated import write failure/i);
     expect(await database.glyphCatalog.count()).toBe(0);
     expect(await database.glyphSamples.count()).toBe(0);
     expect(await database.strokePayloads.count()).toBe(0);
