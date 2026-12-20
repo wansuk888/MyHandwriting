@@ -85,6 +85,25 @@ function asNamedFile(blob: Blob): Blob & { name: string } {
   return Object.assign(blob, { name: "test-backup.zip" });
 }
 
+async function rebuildWithUpdatedManifest(
+  entries: Map<string, Uint8Array>,
+  path: string,
+  data: Uint8Array,
+): Promise<Blob> {
+  entries.set(path, data);
+  const manifest = JSON.parse(new TextDecoder().decode(entries.get("manifest.json")!));
+  const file = manifest.files.find((item: { path: string }) => item.path === path);
+  const copy = data.slice();
+  const digest = await crypto.subtle.digest("SHA-256", copy.buffer as ArrayBuffer);
+  file.size = data.length;
+  file.sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  entries.set("manifest.json", new TextEncoder().encode(JSON.stringify(manifest, null, 2) + "\\n"));
+  const bytes = encodeStoredZip([...entries.entries()].map(([name, content]) => ({ name, data: content })));
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  return new Blob([buffer], { type: "application/zip" });
+}
+
+
 beforeEach(async () => {
   database = new MyHandwritingDatabase("backup-test-" + createUuid());
   await database.open();
@@ -130,13 +149,28 @@ describe("MyHandwriting backup and import", () => {
     await expect(inspectBackupFile(asNamedFile(new Blob([tampered])), database)).rejects.toThrow(/SHA-256 checksum mismatch/i);
   });
 
-  it("rejects an archive with a sample whose stroke payload is missing", async () => {
-    const glyph = makeCatalog();
-    const sample = makeSample(glyph.id);
-    await database.glyphCatalog.add(glyph);
-    await database.glyphSamples.add(sample);
-    const blob = await createBackupBlob(database);
-    await expect(inspectBackupFile(asNamedFile(blob), database)).rejects.toThrow(/missing its matching stroke payload/i);
+  it("rejects malformed JSON even when the manifest checksum is updated", async () => {
+    await seedOneSample(database);
+    const backup = await createBackupBlob(database);
+    const entries = decodeStoredZip(new Uint8Array(await backup.arrayBuffer()));
+    const malformed = await rebuildWithUpdatedManifest(
+      entries,
+      "data/glyph-catalog.json",
+      new TextEncoder().encode("{"),
+    );
+    await expect(inspectBackupFile(asNamedFile(malformed), database)).rejects.toThrow(/valid UTF-8 JSON/i);
+  });
+
+  it("rejects a sample whose linked stroke payload is missing even when checksums are valid", async () => {
+    await seedOneSample(database);
+    const backup = await createBackupBlob(database);
+    const entries = decodeStoredZip(new Uint8Array(await backup.arrayBuffer()));
+    const partial = await rebuildWithUpdatedManifest(
+      entries,
+      "data/stroke-payloads.json",
+      new TextEncoder().encode("[]\\n"),
+    );
+    await expect(inspectBackupFile(asNamedFile(partial), database)).rejects.toThrow(/missing its matching stroke payload/i);
   });
 
   it("reports duplicate IDs and supports skip-existing and duplicate-as-new policies", async () => {
