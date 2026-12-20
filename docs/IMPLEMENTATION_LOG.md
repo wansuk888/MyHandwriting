@@ -52,3 +52,18 @@ Not implemented in this prompt:
 - Physical-device verification with a real stylus or touch device.
 
 See docs/LOCAL_CAPTURE.md for behavior and test notes.
+
+## Prompt 05 — Glyph Library and Coverage Analyzer
+
+Implemented:
+- Replaced the Glyph Library placeholder with a local-first browser for actual IndexedDB catalog, sample, stroke and composition records.
+- Added script, category, sample status and coverage filters, plus search across character, code point, script, category and mark class metadata.
+- Added paginated glyph tiles with active/total sample counts and Missing / Low / Adequate coverage states.
+- Added an adjustable adequate threshold (initial value 5; not a fixed quality standard).
+- Added a detail dialog with same-frame normalized stroke previews and per-variant metadata editing.
+- Added random-pool eligibility controls; only Active, non-deleted samples with positive random weight qualify.
+- Added confirmation-based soft deletion while retaining raw stroke payloads.
+- Added separate composition/word summary. Missing word coverage remains unavailable until a target-word catalog exists.
+- Added unit tests for coverage thresholds, filtering, active-only coverage, random-pool eligibility, composition counts and soft deletion.
+
+See docs/GLYPH_LIBRARY.md for coverage rules and current limitations.

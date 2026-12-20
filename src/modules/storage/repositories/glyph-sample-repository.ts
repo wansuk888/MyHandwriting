@@ -33,6 +33,7 @@ export interface GlyphSampleRepository {
   getById(id: UUID): Promise<GlyphSample | undefined>;
   getWithStroke(id: UUID): Promise<GlyphSampleWithStroke | undefined>;
   getByGlyphId(glyphId: UUID, statuses?: GlyphSampleStatus[]): Promise<GlyphSample[]>;
+  listAll(): Promise<GlyphSample[]>;
   update(id: UUID, changes: GlyphSampleUpdate): Promise<GlyphSample>;
   softDelete(id: UUID): Promise<GlyphSample>;
   purgeDeleted(id: UUID): Promise<void>;
@@ -107,6 +108,10 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
     return samples.filter((sample) => statuses.includes(sample.status));
   }
 
+  listAll(): Promise<GlyphSample[]> {
+    return this.database.glyphSamples.toArray();
+  }
+
   async update(id: UUID, changes: GlyphSampleUpdate): Promise<GlyphSample> {
     return this.database.transaction(
       "rw",
@@ -115,6 +120,9 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
         const current = await this.database.glyphSamples.get(id);
         if (!current) {
           throw new Error("Glyph sample was not found.");
+        }
+        if (current.status === "deleted" || current.deletedAt != null) {
+          throw new Error("A deleted sample cannot be edited.");
         }
 
         const now = createIsoTimestamp();
@@ -128,8 +136,7 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
           createdAt: current.createdAt,
           updatedAt: now,
           revision: current.revision + 1,
-          deletedAt:
-            status === "deleted" ? current.deletedAt ?? now : null,
+          deletedAt: status === "deleted" ? now : null,
         };
 
         await this.database.glyphSamples.put(updated);

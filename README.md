@@ -1,24 +1,28 @@
 # MyHandwriting
 
-เว็บแอปส่วนตัวสำหรับเก็บตัวอย่างลายมือ และนำข้อมูลลายเส้นของผู้ใช้ไปจัดการและประมวลผลตาม Product Specification
+เว็บแอปส่วนตัวสำหรับเก็บตัวอย่างลายมือ และจัดการข้อมูลลายเส้นตาม Product Specification โดยยึดแนวทาง local-first
 
 ## Current implementation
 
-- Next.js App Router, React และ TypeScript
-- Tailwind CSS และ Lucide icons
+- Next.js App Router, React, TypeScript และ Tailwind CSS
 - Responsive App Shell: desktop sidebar, tablet navigation rail และ mobile bottom navigation
 - Light / Dark / System theme ผ่าน semantic CSS variables
-- Shared UI components: Button, Input, Card, Badge, Dialog, Toast, Empty/Loading/Error states
-- Dashboard empty state ที่พาไปหน้า Collect โดยไม่สร้างข้อมูลตัวอย่างปลอม
+- Shared UI components สำหรับปุ่ม ฟอร์ม การ์ด dialog และสถานะ
+- Local IndexedDB database ผ่าน Dexie พร้อม domain types และ repository layer
+- Collect workspace สำหรับวาดและบันทึก raw pointer strokes จาก pen, touch หรือ mouse
+- Glyph Library สำหรับค้นหา/กรอง catalog, เปรียบเทียบ variants, แก้ metadata และจัดการ random-pool eligibility
+- Coverage Analyzer สำหรับ single-glyph coverage พร้อม threshold ที่ปรับได้ และสรุป composition/word records แยกต่างหาก
 - Vitest, ESLint, TypeScript checks และ GitHub Actions
 
 ## Architecture and scope
 
-โปรเจกต์ใช้แนวทาง local-first ตามเอกสารสถาปัตยกรรม ปัจจุบันมีเพียง UI foundation และ route placeholders เท่านั้น การจัดเก็บ IndexedDB, drawing/capture, handwriting renderer, Cloud Sync และ font export ยังไม่ถูก implement
+โปรเจกต์ใช้ local-first architecture ข้อมูล glyph, sample และ raw stroke payload ถูกจัดเก็บใน IndexedDB ของ browser/device นั้น ๆ ยังไม่มี Cloud Sync, handwriting renderer, TTF/OTF font export หรือการคำนวณ missing-word coverage จาก target-word catalog
+
+ดูรายละเอียดใน `docs/` และลำดับงานใน `prompts/`
 
 ## Requirements
 
-- Node.js 26 LTS (หรือ Node.js 20.9 ขึ้นไป)
+- Node.js 20.9 ขึ้นไป
 - npm
 
 ## Setup
@@ -45,4 +49,4 @@ npm run dev
 
 ## Environment
 
-Copy `.env.example` to `.env.local` when local environment overrides are needed. No backend credentials are required for the current foundation. Do not place Supabase service-role keys or other secrets in client-exposed variables.
+Copy `.env.example` to `.env.local` when local environment overrides are needed. No backend credentials are required for the current local-first implementation. Do not place service-role keys or other secrets in client-exposed variables.
