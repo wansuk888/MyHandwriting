@@ -167,3 +167,20 @@ Implemented:
 Files: `src/modules/backup/backup-service.ts`, `src/components/settings/backup-settings.tsx`, `src/app/(workspace)/settings/page.tsx`, `tests/unit/backup.test.ts`, `docs/BACKUP_AND_RESTORE.md`.
 
 The test suite covers archive/manifest export, malformed archives, SHA-256 mismatch, missing stroke payload, duplicate conflict policies, explicit replacement and IndexedDB transaction rollback. Browser download behavior and storage estimates still require manual testing on Android Chrome and iPadOS Safari.
+
+## Prompt 12 — Final QA, Accessibility and Release Readiness
+
+Completed repository QA against `prompts/12_RELEASE_QA.md` and added `docs/RELEASE_QA_REPORT.md`.
+
+Fixed during QA:
+- Recovered the shared application stylesheet that had been overwritten by later feature-only CSS, then merged it with Glyph Library, Thai Shaping Lab, renderer, Studio, Cloud Sync and Backup styles.
+- Added a stylesheet integrity regression test for Tailwind import, theme tokens, major workspace selectors, responsive breakpoints and reduced-motion support.
+- Corrected the root document language to English to match the implemented UI.
+- Added modal focus trapping, Escape handling and focus restoration to the shared Dialog.
+- Corrected shell and Settings labels to describe the Local-first architecture and optional Cloud Sync accurately.
+
+Latest GitHub Actions run for the reviewed code commit `fb1e4c3a3a4ec944f9b139b5b147b7e7dcb320fb` passed dependency installation, ESLint, TypeScript typecheck, unit tests and production build.
+
+Release decision: **NOT READY for production**. Manual Android Chrome/iPadOS Safari testing, screen-reader/contrast audit, keyboard alternative for the drawing canvas, E2E coverage, offline/Service Worker strategy, committed dependency lockfile, full dependency/license audit and large-dataset performance profiling remain outstanding. Live Supabase RLS/Storage integration also remains blocked until a dedicated project is configured and tested. TTF/OTF stays Experimental/Disabled.
+
+See `docs/RELEASE_QA_REPORT.md` for the complete pass/partial/blocked matrix, changed files, deployment instructions and release blockers.
