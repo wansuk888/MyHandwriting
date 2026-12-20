@@ -136,3 +136,16 @@ Implemented:
 No dedicated MyHandwriting Supabase project was present in the connected Supabase workspace, so no unrelated project was reused and the migration was not applied remotely. Live email Auth, two-user RLS isolation, Storage permissions, partial upload recovery, and cross-device restore still require a dedicated project and the manual matrix in docs/CLOUD_SYNC.md.
 
 See docs/CLOUD_SYNC.md for required environment variables, setup, privacy, operations, and live verification.
+
+
+## Prompt 10 — TTF/OTF Font Export Technical Spike
+
+Implemented an isolated local research tool under `tools/font-spike/` without changing the production Font Manager route or connecting font generation to IndexedDB/Supabase.
+
+- Added a synthetic JSON stroke fixture and FontTools builder that converts vector centerline segments into closed TrueType `glyf` contours; the generated font embeds no raster images.
+- Added Unicode `cmap`, `hmtx` metrics, `GPOS mark`/`mkmk` anchors and `GSUB ss01`/`calt` test features.
+- Generated a 3,156-byte synthetic TTF with 9 glyphs, 6 Unicode mappings, 31 outline contours, and SHA-256 `cfd1012a92f603681e0f20c3b4b00ce246edb6f31d0845fd56d292894f508bdf`.
+- Validated the font with FontTools, HarfBuzz shaping, a Chromium browser preview and LibreOffice Writer/Web PDF export. See `docs/FONT_EXPORT_SPIKE.md` for the full matrix, limitations, compatibility boundaries and privacy recommendation.
+- Added five repeatable Python unit tests and a browser preview page. The font output uses a fixed timestamp so identical inputs produce byte-for-byte identical TTF files.
+
+Decision: **prototype GO; production TTF/OTF export NO-GO**. Current output uses synthetic data only. Font Manager remains Experimental/Disabled. No production dependencies, app routes, Supabase migrations or user data were changed.
