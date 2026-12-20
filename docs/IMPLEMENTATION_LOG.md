@@ -97,3 +97,24 @@ Implemented:
 - Added tests for deterministic output, weighted selection, inactive/tombstoned samples, single/no-sample cases, adjacent variants, Thai marks, raw-data immutability and dataset revision stability.
 
 The renderer is experimental. It produces in-memory preview geometry only; this prompt does not implement persistent render projects, PNG/PDF/SVG export, word-context composition rendering or full GPOS anchor calibration. See `docs/RANDOMIZED_RENDERER.md`.
+
+
+## Prompt 08 — Handwriting Studio and PNG/SVG/PDF Export
+
+Implemented:
+- Replaced the Studio placeholder with a responsive Handwriting Studio built on the Prompt 07 renderer.
+- Added text entry/paste, Auto/A4/Letter/Custom paper, per-side margins, font size, line height, letter spacing, variation amount and Auto/Fixed seed controls.
+- Added Unicode grapheme-aware wrapping, explicit newline preservation, fixed-page pagination and Auto continuous-height paper.
+- Shaped each final line as a full string through HarfBuzz before sample substitution; the base and Thai marks retain the same cluster positioning and HarfBuzz offsets.
+- Added a proportion-preserving SVG paper preview with proportional zoom and page navigation.
+- Added local SVG vector export, high-resolution PNG raster export (up to 3×, capped canvas dimensions), and multipage PDF export through jsPDF + svg2pdf.js.
+- SVG output uses only controlled path/rect/group geometry; user text is not interpolated into SVG markup. Sample stroke colors are constrained to hexadecimal values.
+- Added fallback coverage warning and confirmation before export.
+- Added a Dexie RenderProject repository; saved projects, source text, render config and deterministic manifest restore from IndexedDB on next Studio visit.
+- Added tests for paper dimensions, wrapping, long text pagination, Auto page height, empty text, fixed-seed repeatability, Thai stacked marks, SVG injection resistance, RenderProject persistence and actual PDF byte generation.
+
+See `docs/STUDIO_EXPORT.md` for rendering decisions, export behavior, dependencies and current limitations.
+
+### Export limitations and verification
+
+PNG and SVG export the selected page; PDF exports all pages. PDF stores glyphs as vector outlines, not selectable Unicode text. Browser download behavior and visual output still require manual verification on Android Chrome and iPadOS Safari. No upload or cloud transfer is performed.

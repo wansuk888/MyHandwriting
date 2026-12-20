@@ -23,6 +23,7 @@ export type RenderFallbackReason =
 export interface RendererConfig {
   mode: RendererMode;
   seed: number;
+  variationAmount?: number;
 }
 
 export interface RendererVariationBounds {
@@ -35,6 +36,7 @@ export interface RendererVariationBounds {
 }
 
 export interface EffectiveRendererConfig extends RendererConfig {
+  variationAmount: number;
   variationBounds: RendererVariationBounds;
 }
 

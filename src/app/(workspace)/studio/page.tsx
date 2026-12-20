@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { HandwritingStudio } from "@/components/studio/handwriting-studio";
 
 export default function StudioPage() {
-  return (
-    <PlaceholderPage
-      title="Studio"
-      description="พื้นที่ทดลองจัดวางข้อความและ Preview จะพัฒนาหลังจากระบบเก็บตัวอย่างและการประมวลผลพร้อมใช้งาน"
-    />
-  );
+  return <HandwritingStudio />;
 }

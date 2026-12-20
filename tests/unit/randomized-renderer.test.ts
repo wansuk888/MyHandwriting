@@ -373,4 +373,32 @@ describe("randomized handwriting renderer", () => {
     expect(rendered.glyphs[0].sample?.sample.id).toBe("quality-high");
     expect(rendered.glyphs[0].variation).toEqual({ scale: 1, rotationDegrees: 0 });
   });
+
+  it("variation amount zero disables geometry variation", () => {
+    const asset = makeAsset("ก", "no-variation");
+    const glyph = makeGlyph();
+    const rendered = renderShapedText(
+      makeResult([glyph]),
+      makeDataset([asset]),
+      { mode: "random", seed: 101, variationAmount: 0 },
+    );
+
+    expect(rendered.glyphs[0].variation).toEqual({
+      scale: 1,
+      rotationDegrees: 0,
+    });
+    expect(rendered.glyphs[0].originX).toBe(glyph.xOffset);
+    expect(rendered.glyphs[0].originY).toBe(glyph.yOffset);
+    expect(rendered.manifest.config).toMatchObject({ variationAmount: 0 });
+  });
+
+  it("rejects a variation amount outside the documented range", () => {
+    expect(() =>
+      renderShapedText(
+        makeResult([makeGlyph()]),
+        makeDataset([]),
+        { mode: "natural", seed: 1, variationAmount: 101 },
+      ),
+    ).toThrow("between 0 and 100");
+  });
 });

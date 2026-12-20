@@ -19,12 +19,16 @@ const MODE_BOUNDS: Record<RendererMode, RendererVariationBounds> = {
   realistic: { scaleFraction: 0.025, rotationDegrees: 1.4, baselineJitterEm: 0.006, spacingJitterEm: 0.009, markScaleFraction: 0.009, markRotationDegrees: 0.35 },
   clean: { scaleFraction: 0, rotationDegrees: 0, baselineJitterEm: 0, spacingJitterEm: 0, markScaleFraction: 0, markRotationDegrees: 0 },
   random: { scaleFraction: 0.04, rotationDegrees: 2, baselineJitterEm: 0.01, spacingJitterEm: 0.016, markScaleFraction: 0.01, markRotationDegrees: 0.35 },
-  consistent: { scaleFraction: 0.009, rotationDegrees: 0.35, baselineJitterEm: 0, spacingJitterEm: 0, markScaleFraction: 0.005, markRotationDegrees: 0.2 },
+  consistent: { scaleFraction: 0.009, rotationDegrees: 0.35, baselineJitterEm: 0.002, spacingJitterEm: 0.0025, markScaleFraction: 0.005, markRotationDegrees: 0.2 },
 };
 
 function validateInput(dataset: RendererDataset, config: RendererConfig, result: ThaiShapingResult): void {
   if (!Number.isSafeInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff) {
     throw new RangeError("Renderer seed must be an unsigned 32-bit integer.");
+  }
+  const variationAmount = config.variationAmount ?? 100;
+  if (!Number.isFinite(variationAmount) || variationAmount < 0 || variationAmount > 100) {
+    throw new RangeError("Variation amount must be between 0 and 100.");
   }
   if (!Number.isSafeInteger(dataset.revision) || dataset.revision < 0) {
     throw new RangeError("Dataset revision must be a non-negative safe integer.");
@@ -245,10 +249,20 @@ export function renderShapedText(
 ): { glyphs: RenderedGlyph[]; coverage: RenderCoverage; manifest: RenderManifest } {
   validateInput(dataset, config, result);
 
-  const bounds = MODE_BOUNDS[config.mode];
+  const amount = (config.variationAmount ?? 100) / 100;
+  const baseBounds = MODE_BOUNDS[config.mode];
+  const bounds: RendererVariationBounds = {
+    scaleFraction: baseBounds.scaleFraction * amount,
+    rotationDegrees: baseBounds.rotationDegrees * amount,
+    baselineJitterEm: baseBounds.baselineJitterEm * amount,
+    spacingJitterEm: baseBounds.spacingJitterEm * amount,
+    markScaleFraction: baseBounds.markScaleFraction * amount,
+    markRotationDegrees: baseBounds.markRotationDegrees * amount,
+  };
   const effectiveConfig: EffectiveRendererConfig = {
     mode: config.mode,
     seed: config.seed,
+    variationAmount: config.variationAmount ?? 100,
     variationBounds: { ...bounds },
   };
   const random = createSeededRandom(config.seed);
