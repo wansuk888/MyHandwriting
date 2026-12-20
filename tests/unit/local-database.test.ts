@@ -108,7 +108,7 @@ describe("local repositories", () => {
     expect(await catalogRepository.list()).toHaveLength(1);
 
     const sample = makeSample(catalog.id);
-    const payload = makePayload(sample.id);
+    const payload = makePayload(sample.id, sample.strokePayloadId);
     await sampleRepository.createWithStroke(sample, payload);
 
     expect(await sampleRepository.getById(sample.id)).toMatchObject({
@@ -121,14 +121,21 @@ describe("local repositories", () => {
     });
     expect(await sampleRepository.getByGlyphId(catalog.id, ["draft"])).toHaveLength(1);
 
+    const replacementPayload = makePayload(sample.id);
+    await strokeRepository.create(sample.id, replacementPayload);
+    expect(await strokeRepository.getById(payload.id)).toBeUndefined();
+    expect((await sampleRepository.getById(sample.id))?.strokePayloadId).toBe(
+      replacementPayload.id,
+    );
+
     const changedSample = await sampleRepository.update(sample.id, {
       sourceText: "ก",
       randomWeight: 2,
     });
-    expect(changedSample.revision).toBe(2);
+    expect(changedSample.revision).toBe(3);
     expect(changedSample.randomWeight).toBe(2);
 
-    const changedPayload = await strokeRepository.update(payload.id, {
+    const changedPayload = await strokeRepository.update(replacementPayload.id, {
       strokes: [
         {
           pointerType: "touch",
@@ -144,13 +151,13 @@ describe("local repositories", () => {
       "updated-checksum",
     );
 
-    await strokeRepository.delete(payload.id);
+    await strokeRepository.delete(replacementPayload.id);
     expect((await sampleRepository.getById(sample.id))?.status).toBe("deleted");
-    expect(await strokeRepository.getById(payload.id)).toBeDefined();
+    expect(await strokeRepository.getById(replacementPayload.id)).toBeDefined();
 
     await sampleRepository.purgeDeleted(sample.id);
     expect(await sampleRepository.getById(sample.id)).toBeUndefined();
-    expect(await strokeRepository.getById(payload.id)).toBeUndefined();
+    expect(await strokeRepository.getById(replacementPayload.id)).toBeUndefined();
 
     await catalogRepository.delete(catalog.id);
     expect(await catalogRepository.getById(catalog.id)).toBeUndefined();
@@ -161,10 +168,10 @@ describe("local repositories", () => {
     await catalogRepository.create(catalog);
 
     const firstSample = makeSample(catalog.id);
-    const firstPayload = makePayload(firstSample.id);
+    const firstPayload = makePayload(firstSample.id, firstSample.strokePayloadId);
     await sampleRepository.createWithStroke(firstSample, firstPayload);
 
-    const secondSample = makeSample(catalog.id);
+    const secondSample = makeSample(catalog.id, createUuid(), firstPayload.id);
     const collidingPayload = makePayload(secondSample.id, firstPayload.id);
 
     await expect(
@@ -182,7 +189,7 @@ describe("local repositories", () => {
     await catalogRepository.create(catalog);
 
     const sample = makeSample(catalog.id);
-    const payload = makePayload(sample.id);
+    const payload = makePayload(sample.id, sample.strokePayloadId);
     await sampleRepository.createWithStroke(sample, payload);
 
     const name = database.name;
