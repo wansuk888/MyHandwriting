@@ -52,7 +52,7 @@ export default function SettingsPage() {
                 Handwriting data stays in this browser unless you connect an account and explicitly enable Cloud Sync.
               </p>
             </div>
-            <span className="settings-tag">Local only</span>
+            <span className="settings-tag">Local-first</span>
           </div>
         </Card>
       </section>
