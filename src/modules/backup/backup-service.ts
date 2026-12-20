@@ -134,7 +134,7 @@ function write32(view: DataView, offset: number, value: number): void {
   view.setUint32(offset, value >>> 0, true);
 }
 
-function makeZip(entries: ZipEntry[]): Uint8Array {
+export function encodeStoredZip(entries: Array<{ name: string; data: Uint8Array }>): Uint8Array {
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
   let localOffset = 0;
@@ -202,7 +202,7 @@ function makeZip(entries: ZipEntry[]): Uint8Array {
   return concatBytes([...localParts, centralDirectory, end]);
 }
 
-function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
+export function decodeStoredZip(bytes: Uint8Array): Map<string, Uint8Array> {
   if (bytes.byteLength < 22 || bytes.byteLength > MAX_BACKUP_BYTES) {
     throw new Error("The backup archive is empty or exceeds the 100 MB limit.");
   }
@@ -442,7 +442,7 @@ async function loadBackup(file: Blob): Promise<{ manifest: BackupManifest; data:
   if (file.size <= 0 || file.size > MAX_BACKUP_BYTES) {
     throw new Error("Choose a non-empty backup ZIP that is no larger than 100 MB.");
   }
-  const entries = readZip(new Uint8Array(await file.arrayBuffer()));
+  const entries = decodeStoredZip(new Uint8Array(await file.arrayBuffer()));
   const manifestBytes = entries.get("manifest.json");
   if (!manifestBytes) throw new Error("The backup manifest is missing.");
   const manifestValue = parseJson<unknown>(manifestBytes, "manifest.json");
@@ -537,7 +537,7 @@ export async function createBackupBlob(
     },
   };
   entries.unshift({ name: "manifest.json", data: jsonBytes(manifest) });
-  const zip = makeZip(entries);
+  const zip = encodeStoredZip(entries);
   if (zip.length > MAX_BACKUP_BYTES) throw new Error("The backup ZIP exceeds the 100 MB size limit.");
   const buffer = zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength) as ArrayBuffer;
   return new Blob([buffer], { type: BACKUP_MIME_TYPE });
@@ -585,8 +585,7 @@ export async function inspectBackupFile(
   file: Blob & { name?: string },
   database: MyHandwritingDatabase = localDatabase,
 ): Promise<BackupInspection> {
-  const { manifest } = await loadBackup(file);
-  const data = (await loadBackup(file)).data;
+  const { manifest, data } = await loadBackup(file);
   const existing = await loadExisting(database);
   return {
     manifest,
@@ -731,9 +730,6 @@ export async function importBackupFile(
 
       const payloadWrites: StrokePayload[] = [];
       const currentPayloads = new Map(existing.strokePayloads.map((record) => [record.id, record]));
-      const ownerTarget = new Map<UUID, UUID>();
-      for (const sample of sampleWrites) ownerTarget.set(sample.id, sample.id);
-      for (const composition of compositionWrites) ownerTarget.set(composition.id, composition.id);
       const replacedOwners = new Set([...replacedSampleIds, ...replacedCompositionIds]);
       for (const incoming of data.strokePayloads) {
         const targetOwner = sampleMap.get(incoming.sampleId) ?? compositionMap.get(incoming.sampleId);
