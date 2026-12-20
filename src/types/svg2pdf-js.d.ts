@@ -1,9 +1,7 @@
-import type { jsPDF } from "jspdf";
-
 declare module "svg2pdf.js/dist/svg2pdf.es.js" {
   export function svg2pdf(
     element: Element,
-    pdf: jsPDF,
+    pdf: import("jspdf").jsPDF,
     options?: {
       x?: number;
       y?: number;
@@ -13,5 +11,5 @@ declare module "svg2pdf.js/dist/svg2pdf.es.js" {
       loadExternalStyleSheets?: boolean;
       styleNonce?: string;
     },
-  ): Promise<jsPDF>;
+  ): Promise<import("jspdf").jsPDF>;
 }
