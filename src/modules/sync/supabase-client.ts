@@ -13,7 +13,7 @@ export function createCloudSyncClient(): SupabaseClient | null {
   if (typeof window === "undefined" || !isCloudSyncConfigured()) return null;
 
   if (!browserClient) {
-    browserClient = createClient<any>(
+    browserClient = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
       {
