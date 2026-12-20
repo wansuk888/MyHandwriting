@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyHandwriting Font Export Spike</title>
+  <style>
+    @font-face {
+      font-family: "MyHandwriting Spike";
+      src: url("output/myhandwriting-spike.ttf") format("truetype");
+      font-display: swap;
+    }
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .sample { font: 5rem/1.5 "MyHandwriting Spike", sans-serif; }
+    .default { font-feature-settings: "calt" 0, "ss01" 0; }
+    .stylistic { font-feature-settings: "calt" 0, "ss01" 1; }
+    .contextual { font-feature-settings: "calt" 1, "ss01" 0; }
+    .thai { font-feature-settings: normal; }
+  </style>
+</head>
+<body>
+  <h1>Experimental font preview</h1>
+  <p>All glyphs are synthetic test strokes. This is not a user's handwriting dataset.</p>
+  <h2>Default glyphs</h2><div class="sample default">AB</div>
+  <h2>Stylistic alternate (ss01)</h2><div class="sample stylistic">AB</div>
+  <h2>Contextual alternate (calt)</h2><div class="sample contextual">AB</div>
+  <h2>Thai GPOS mark and mark-to-mark positioning</h2><div class="sample thai">กิ ก่ กิ่</div>
+</body>
+</html>
