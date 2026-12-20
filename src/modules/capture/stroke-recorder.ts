@@ -1,3 +1,4 @@
+import { segmentGraphemes } from "../text/unicode";
 import type {
   BoundingBox,
   GlyphCategory,
