@@ -149,21 +149,29 @@ erDiagram
 - Deleted: soft delete/tombstone เพื่อ Sync การลบ
 - Purged: ลบถาวรหลัง retention/confirmation policy
 
-## 7. Import/Export Backup Format
+## 7. Implemented Import/Export Backup Format
 
-ควรสร้าง ZIP package ที่มี:
+The application currently writes a ZIP archive with `manifest.json` and these files:
 
 ```text
 myhandwriting-backup/
   manifest.json
-  catalog/glyph-catalog.json
-  samples/sample-metadata.json
-  strokes/{sample-id}.json
-  compositions/composition-samples.json
-  projects/render-projects.json
-  projects/font-projects.json
+  data/glyph-catalog.json
+  data/glyph-samples.json
+  data/stroke-payloads.json
+  data/composition-samples.json
+  data/collection-sessions.json
+  data/render-projects.json
+  data/font-projects.json
+  settings/preferences.json
 ```
 
-`manifest.json` ควรมี `formatVersion`, `appVersion`, `exportedAt`, `sampleCount`, `checksumAlgorithm` และรายการไฟล์พร้อม checksum
+The manifest contains `formatVersion`, `schemaVersion`, `appVersion`, `exportedAt`, `sampleCount` via per-collection counts, `checksumAlgorithm: SHA-256`, and each data file's path, byte size and SHA-256 digest.
 
-Import ต้อง validate schema/checksum ก่อน commit และสร้าง import transaction/batch ที่ย้อนกลับได้เมื่อผิดพลาด ห้าม import ทับ ID เดิมแบบเงียบ ๆ; มีตัวเลือก skip, duplicate-as-new หรือ replace พร้อมคำเตือน
+Current archive format uses ZIP stored entries (no compression), a 100 MiB limit, and a strict allowlist. Each ZIP entry also has its CRC-32 integrity field. Import validates the archive, hashes, JSON, schema version, record IDs, Unicode catalog uniqueness, foreign-key references and raw stroke payload completeness before opening a single IndexedDB write transaction.
+
+The app's backup does not include authentication sessions, secrets, Supabase SyncOutbox/SyncConflicts/sync metadata, or exported PNG/SVG/PDF files. Theme preference is included. App language preference is not available yet because Thai UI translation is not implemented.
+
+Import supports `skip-existing`, `duplicate-as-new` and explicit-confirmation `replace`. Duplicate-as-new remaps sample, composition, payload and project IDs, plus known linked references. Catalog records retain Unicode code-point uniqueness. Any write failure rolls back the entire import transaction. See `docs/BACKUP_AND_RESTORE.md` for the complete contract and current format limitations.
+
+Import must not silently overwrite IDs; replacement always requires explicit user confirmation.
