@@ -299,12 +299,12 @@ export function CollectWorkspace() {
         <section aria-label="Handwriting capture" className="surface-card collect-main-panel">
           <div className="collect-prompt-row">
             <div className="collect-target-field">
-              <label className="field-label" htmlFor="collect-target">Character or grapheme</label>
               <Input
-                aria-describedby="collect-target-help"
-                aria-invalid={targetError ? true : undefined}
                 autoComplete="off"
+                error={targetError || undefined}
+                hint={targetError ? undefined : "One character or one grapheme per sample, including Thai marks."}
                 id="collect-target"
+                label="Character or grapheme"
                 maxLength={12}
                 onChange={(event) => {
                   setTargetText(event.target.value);
@@ -314,12 +314,6 @@ export function CollectWorkspace() {
                 placeholder="Type one character, e.g. ก"
                 value={targetText}
               />
-              <span
-                className={targetError ? "field-message field-error" : "field-message"}
-                id="collect-target-help"
-              >
-                {targetError || "One character or one grapheme per sample, including Thai marks."}
-              </span>
             </div>
 
             <div aria-label="Writing target preview" className="collect-target-preview">
