@@ -36,7 +36,7 @@ function friendlyError(error: unknown): string {
 
 export function CloudSyncSettings() {
   const client = useMemo(() => createCloudSyncClient(), []);
-  const [configured, setConfigured] = useState(false);
+  const configured = isCloudSyncConfigured();
   const [email, setEmail] = useState("");
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
@@ -67,7 +67,6 @@ export function CloudSyncSettings() {
   }, []);
 
   useEffect(() => {
-    setConfigured(isCloudSyncConfigured());
     void refreshLocalStatus();
     if (!client) return;
 
@@ -279,7 +278,7 @@ export function CloudSyncSettings() {
 
             <div className="cloud-sync-danger-zone">
               <strong>Delete Cloud data</strong>
-              <p>Deletes this account's Cloud Sync project and uploaded files. Local IndexedDB data is not touched.</p>
+              <p>Deletes this account&apos;s Cloud Sync project and uploaded files. Local IndexedDB data is not touched.</p>
               <Button disabled={busy} onClick={handleDeleteCloudData} type="button" variant="danger">
                 Delete Cloud data
               </Button>

@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-let browserClient: SupabaseClient<any> | null = null;
+let browserClient: SupabaseClient | null = null;
 
 export function isCloudSyncConfigured(): boolean {
   return Boolean(
@@ -9,7 +9,7 @@ export function isCloudSyncConfigured(): boolean {
   );
 }
 
-export function createCloudSyncClient(): SupabaseClient<any> | null {
+export function createCloudSyncClient(): SupabaseClient | null {
   if (typeof window === "undefined" || !isCloudSyncConfigured()) return null;
 
   if (!browserClient) {

@@ -55,7 +55,8 @@ interface ApplyOperationResult {
 }
 
 function revisionless(record: Record<string, unknown>): Record<string, unknown> {
-  const { revision: _revision, ...metadata } = record;
+  const metadata = { ...record };
+  delete metadata.revision;
   return metadata;
 }
 
@@ -145,7 +146,7 @@ async function listLocalSnapshots(
   return result;
 }
 
-async function ensureCloudProject(client: SupabaseClient<any>, ownerId: UUID): Promise<CloudSyncProject> {
+async function ensureCloudProject(client: SupabaseClient, ownerId: UUID): Promise<CloudSyncProject> {
   const existing = await client.from("sync_projects").select("id,name").limit(1).maybeSingle();
   if (existing.error) throw existing.error;
   if (existing.data) return existing.data as CloudSyncProject;
@@ -164,7 +165,7 @@ async function ensureCloudProject(client: SupabaseClient<any>, ownerId: UUID): P
 }
 
 async function fetchCloudEntities(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   projectId: UUID,
 ): Promise<CloudEntityRow[]> {
   const rows: CloudEntityRow[] = [];
@@ -187,7 +188,7 @@ async function fetchCloudEntities(
 }
 
 async function downloadStrokePayload(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   path: string,
 ): Promise<Record<string, unknown>> {
   const { data, error } = await client.storage.from(CLOUD_SYNC_BUCKET).download(path);
@@ -196,7 +197,7 @@ async function downloadStrokePayload(
 }
 
 async function writeRemoteEntityLocally(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   row: CloudEntityRow,
   database: MyHandwritingDatabase,
   downloadedPayload?: Record<string, unknown> | null,
@@ -278,7 +279,7 @@ async function writeRemoteEntityLocally(
 }
 
 async function pullRemoteChanges(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   projectId: UUID,
   database: MyHandwritingDatabase,
 ): Promise<Map<string, CloudEntityRow>> {
@@ -403,7 +404,7 @@ async function updateLocalRevision(
 }
 
 async function createConflict(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   item: SyncOutbox,
   localSnapshot: LocalSnapshot | null,
   result: ApplyOperationResult,
@@ -444,7 +445,7 @@ async function createConflict(
 }
 
 async function sendOutboxItem(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   projectId: UUID,
   ownerId: UUID,
   item: SyncOutbox,
@@ -560,7 +561,7 @@ async function sendOutboxItem(
 }
 
 export async function syncNow(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   database: MyHandwritingDatabase = localDatabase,
 ): Promise<void> {
   if (!(await isSyncEnabled(database))) {
@@ -659,7 +660,7 @@ export async function syncNow(
 }
 
 export async function resolveSyncConflict(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   conflictId: UUID,
   choice: "local" | "cloud",
   database: MyHandwritingDatabase = localDatabase,
@@ -718,7 +719,7 @@ export async function resolveSyncConflict(
 }
 
 async function listStorageFiles(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   prefix: string,
 ): Promise<string[]> {
   const paths: string[] = [];
@@ -744,7 +745,7 @@ async function listStorageFiles(
 }
 
 async function cleanupEntityPayloads(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   ownerId: UUID,
   projectId: UUID,
   entityId: UUID,
@@ -760,7 +761,7 @@ async function cleanupEntityPayloads(
 }
 
 export async function deleteCloudSyncData(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   database: MyHandwritingDatabase = localDatabase,
 ): Promise<void> {
   const { data: userData, error: userError } = await client.auth.getUser();
@@ -794,7 +795,7 @@ export async function deleteCloudSyncData(
 }
 
 export async function enableCloudSync(
-  client: SupabaseClient<any>,
+  client: SupabaseClient,
   database: MyHandwritingDatabase = localDatabase,
 ): Promise<void> {
   const { data, error } = await client.auth.getUser();
