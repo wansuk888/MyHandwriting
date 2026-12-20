@@ -631,7 +631,7 @@ export function HandwritingStudio() {
               </div>
             </div>
 
-            <Button block disabled={rendering || !text.trim()} onClick={() => void handleRender()} size="md" variant="primary">
+            <Button className="studio-render-button" disabled={rendering || !text.trim()} onClick={() => void handleRender()} size="md" variant="primary">
               <RefreshCw aria-hidden="true" size={15} />
               {rendering ? "Rendering…" : "Regenerate preview"}
             </Button>

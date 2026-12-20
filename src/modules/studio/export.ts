@@ -143,7 +143,7 @@ export async function createPdfBytes(
     });
   }
 
-  return new Uint8Array(pdf.output("arraybuffer"));
+  return new Uint8Array(pdf.output("arraybuffer") as ArrayBuffer);
 }
 
 export async function exportStudioPdf(
@@ -156,7 +156,9 @@ export async function exportStudioPdf(
     heightPx: page.heightPx,
   }));
   const bytes = await createPdfBytes(pages);
-  downloadBlob(new Blob([bytes], { type: "application/pdf" }), filename);
+  const pdfBuffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(pdfBuffer).set(bytes);
+  downloadBlob(new Blob([pdfBuffer], { type: "application/pdf" }), filename);
 }
 
 export function createPageSvg(document: StudioDocument, page: StudioPage): string {
