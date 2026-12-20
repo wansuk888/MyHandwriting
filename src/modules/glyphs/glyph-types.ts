@@ -87,6 +87,22 @@ export interface CompositionSample {
   revision: number;
   deletedAt?: ISODateTime | null;
 }
+export interface CollectionSession {
+  id: UUID;
+  startedAt: ISODateTime;
+  endedAt: ISODateTime | null;
+  script: GlyphScript;
+  targetSetId: UUID | null;
+  targetCount: number;
+  savedCount: number;
+  deviceInfo: {
+    pointerTypes: PointerType[];
+    viewportWidth?: number;
+    viewportHeight?: number;
+  };
+  notes: string | null;
+}
+
 export type RenderConfig = Record<string, unknown>;
 export interface RenderManifest {
   seed: number;
