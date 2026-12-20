@@ -149,3 +149,21 @@ Implemented an isolated local research tool under `tools/font-spike/` without ch
 - Added five repeatable Python unit tests and a browser preview page. The font output uses a fixed timestamp so identical inputs produce byte-for-byte identical TTF files.
 
 Decision: **prototype GO; production TTF/OTF export NO-GO**. Current output uses synthetic data only. Font Manager remains Experimental/Disabled. No production dependencies, app routes, Supabase migrations or user data were changed.
+
+
+## Prompt 11 — Backup, Import/Export Dataset and Settings
+
+Implemented:
+- Added ZIP backup with a readable manifest, database schema version, per-collection counts, file sizes and SHA-256 checksums. Export runs in a single IndexedDB read transaction for a consistent snapshot.
+- Backups include glyph catalog, sample metadata, raw stroke payloads, compositions, collection sessions, Studio projects, Font project metadata and the current theme preference.
+- Excluded Supabase auth sessions/tokens, SyncOutbox, SyncConflicts, sync metadata, exported PNG/SVG/PDF files and other transient state.
+- Added archive validation for malformed ZIP/JSON, unsafe or undeclared paths, unsupported ZIP features, 100 MiB size limits, CRC-32/SHA-256 mismatches, schema/count mismatch, duplicate IDs/code points, missing references and incomplete/orphaned stroke payloads.
+- Added an inspect/preview/confirm import flow with Skip existing, Duplicate as new and Replace matching policies. Duplicate imports remap IDs and linked references; catalog Unicode code points remain unique.
+- All imported records are applied in one IndexedDB read/write transaction. Any write error rolls back records already written in that transaction.
+- Added local dataset counts and browser storage estimate; unsupported storage estimate APIs show Unavailable.
+- Added Delete Local Data as a separate destructive action. It clears IndexedDB tables and local Sync metadata but does not delete Cloud data or sign the user out. Delete Cloud Data remains a separate, confirmed action in Cloud Sync Settings.
+- Added a language availability disclosure: the interface remains English; Thai translation is not implemented yet.
+
+Files: `src/modules/backup/backup-service.ts`, `src/components/settings/backup-settings.tsx`, `src/app/(workspace)/settings/page.tsx`, `tests/unit/backup.test.ts`, `docs/BACKUP_AND_RESTORE.md`.
+
+The test suite covers archive/manifest export, malformed archives, SHA-256 mismatch, missing stroke payload, duplicate conflict policies, explicit replacement and IndexedDB transaction rollback. Browser download behavior and storage estimates still require manual testing on Android Chrome and iPadOS Safari.
