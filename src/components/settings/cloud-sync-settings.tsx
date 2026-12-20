@@ -67,7 +67,7 @@ export function CloudSyncSettings() {
   }, []);
 
   useEffect(() => {
-    void refreshLocalStatus();
+    void Promise.resolve().then(refreshLocalStatus);
     if (!client) return;
 
     let active = true;
