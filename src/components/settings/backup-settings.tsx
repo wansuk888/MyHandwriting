@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -52,7 +52,7 @@ export function BackupSettings() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const refreshLocalInfo = async () => {
+  const refreshLocalInfo = useCallback(async () => {
     try {
       const counts = await getLocalDataSummary(localDatabase);
       setSummary(counts);
@@ -70,7 +70,7 @@ export function BackupSettings() {
     } catch {
       setStorage({ usage: null, quota: null });
     }
-  };
+  }, [refreshLocalInfo]);
 
   useEffect(() => {
     void refreshLocalInfo();
