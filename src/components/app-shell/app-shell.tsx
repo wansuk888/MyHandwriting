@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { CloudOff, MoreHorizontal } from "lucide-react";
+import { HardDrive, MoreHorizontal } from "lucide-react";
 import { workspaceRoutes } from "@/lib/routes";
 import { ThemeControl } from "@/components/app-shell/theme-control";
 
@@ -56,10 +56,10 @@ export function AppShell({ children }: AppShellProps) {
         </div>
 
         <div className="sidebar-footer">
-          <span className="sidebar-footer-icon"><CloudOff aria-hidden="true" size={16} /></span>
+          <span className="sidebar-footer-icon"><HardDrive aria-hidden="true" size={16} /></span>
           <span className="sidebar-footer-copy">
-            <strong>Local workspace</strong>
-            <span>Cloud sync is not connected</span>
+            <strong>Local-first workspace</strong>
+            <span>Cloud Sync is optional</span>
           </span>
         </div>
       </aside>
@@ -73,8 +73,8 @@ export function AppShell({ children }: AppShellProps) {
           </div>
           <div className="topbar-actions">
             <span className="local-status">
-              <CloudOff aria-hidden="true" size={15} />
-              <span>Local only</span>
+              <HardDrive aria-hidden="true" size={15} />
+              <span>Local-first</span>
             </span>
             <ThemeControl compact />
           </div>
