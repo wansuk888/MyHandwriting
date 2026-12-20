@@ -126,9 +126,15 @@ describe("MyHandwriting backup and import", () => {
     expect(manifest.counts).toMatchObject({ glyphCatalog: 1, glyphSamples: 1, strokePayloads: 1 });
     expect(entries.has("settings/preferences.json")).toBe(true);
     expect(entries.has("sync/auth-token.json")).toBe(false);
-    const inspected = await inspectBackupFile(asNamedFile(blob), database);
-    expect(inspected.conflicts.total).toBe(0);
-    expect(inspected.counts.glyphCatalog).toBe(1);
+    const inspectionDatabase = new MyHandwritingDatabase("backup-inspection-" + createUuid());
+    await inspectionDatabase.open();
+    try {
+      const inspected = await inspectBackupFile(asNamedFile(blob), inspectionDatabase);
+      expect(inspected.conflicts.total).toBe(0);
+      expect(inspected.counts.glyphCatalog).toBe(1);
+    } finally {
+      await inspectionDatabase.delete();
+    }
     expect(glyph.id).toBe(sample.glyphId);
   });
 
