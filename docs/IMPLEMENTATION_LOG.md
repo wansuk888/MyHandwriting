@@ -81,3 +81,19 @@ Implemented:
 - Added a browser report at /thai-shaping-lab and integration tests that shape the full corpus through HarfBuzz WASM.\n- Added a browser-only Turbopack alias for HarfBuzzJS's unused Node createRequire branch; server-side Node module resolution remains native.
 
 The result is an experimental shaping spike, not a production renderer. See docs/THAI_SHAPING_SPIKE.md for decisions, licenses, test scope and remaining gaps.
+
+
+## Prompt 07 — Randomized Handwriting Renderer
+
+Implemented:
+- Added a standalone renderer engine under `src/modules/renderer`, separate from the Thai Shaping Lab UI.
+- Added five modes: Natural, Realistic, Clean, Random and Consistent, with explicit per-mode variation bounds and narrower scale/rotation limits for Thai marks.
+- Added seeded PRNG and weighted selection using each eligible sample's `randomWeight`; Clean prefers the highest recorded quality score, then weight.
+- Added eligibility checks for Active status, non-deleted records, positive weight, matching payload references, normalized stroke data and valid sample metrics.
+- Added adjacent duplicate avoidance where multiple candidate variants exist; a single eligible sample remains usable.
+- Added baseline and mark attachment pivot handling using sample metrics and optional `baseline`, `top`, `bottom` and `attachment` anchors. HarfBuzz advances and offsets remain unchanged; each cluster shares its baseline jitter so a mark cannot drift independently from its base.
+- Added a deterministic content-derived dataset revision, render manifest (seed, dataset revision, effective config and selected sample IDs), and fallback/coverage reasons.
+- Added an interactive mode/seed control and coverage report to `/thai-shaping-lab`.
+- Added tests for deterministic output, weighted selection, inactive/tombstoned samples, single/no-sample cases, adjacent variants, Thai marks, raw-data immutability and dataset revision stability.
+
+The renderer is experimental. It produces in-memory preview geometry only; this prompt does not implement persistent render projects, PNG/PDF/SVG export, word-context composition rendering or full GPOS anchor calibration. See `docs/RANDOMIZED_RENDERER.md`.

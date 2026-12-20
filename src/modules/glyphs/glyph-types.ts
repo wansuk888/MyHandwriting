@@ -1,21 +1,8 @@
 export type UUID = string;
 export type ISODateTime = string;
-
 export type GlyphScript = "thai" | "latin" | "common";
-export type GlyphCategory =
-  | "consonant"
-  | "vowel"
-  | "tone"
-  | "digit"
-  | "punctuation"
-  | "symbol";
-export type GlyphMarkClass =
-  | "base"
-  | "above"
-  | "below"
-  | "preBase"
-  | "postBase"
-  | "spacing";
+export type GlyphCategory = "consonant" | "vowel" | "tone" | "digit" | "punctuation" | "symbol";
+export type GlyphMarkClass = "base" | "above" | "below" | "preBase" | "postBase" | "spacing";
 export type GlyphSampleType = "glyph" | "grapheme" | "word-context";
 export type GlyphSampleStatus = "draft" | "active" | "review" | "inactive" | "deleted";
 export type DatasetStatus = GlyphSampleStatus;
@@ -31,7 +18,6 @@ export interface GlyphCatalog {
   defaultAdvance: number | null;
   createdAt: ISODateTime;
 }
-
 export interface StrokePoint {
   x: number;
   y: number;
@@ -41,14 +27,12 @@ export interface StrokePoint {
   tiltY?: number;
   twist?: number;
 }
-
 export interface RawStroke {
   pointerType: PointerType;
   width: number;
   color: string;
   points: StrokePoint[];
 }
-
 export interface StrokePayload {
   id: UUID;
   sampleId: UUID;
@@ -61,19 +45,16 @@ export interface StrokePayload {
   rawChecksum: string;
   createdAt: ISODateTime;
 }
-
 export interface AnchorPoint {
   x: number;
   y: number;
 }
-
 export interface BoundingBox {
   x: number;
   y: number;
   width: number;
   height: number;
 }
-
 export interface GlyphSample {
   id: UUID;
   glyphId: UUID;
@@ -92,7 +73,6 @@ export interface GlyphSample {
   revision: number;
   deletedAt: ISODateTime | null;
 }
-
 export interface CompositionSample {
   id: UUID;
   text: string;
@@ -107,33 +87,15 @@ export interface CompositionSample {
   revision: number;
   deletedAt?: ISODateTime | null;
 }
-
-export interface CollectionSession {
-  id: UUID;
-  startedAt: ISODateTime;
-  endedAt: ISODateTime | null;
-  script: GlyphScript;
-  targetSetId: UUID | null;
-  targetCount: number;
-  savedCount: number;
-  deviceInfo: {
-    pointerTypes: PointerType[];
-    viewportWidth?: number;
-    viewportHeight?: number;
-  };
-  notes: string | null;
-}
-
 export type RenderConfig = Record<string, unknown>;
-
 export interface RenderManifest {
   seed: number;
   datasetRevision: number;
   sampleIds: UUID[];
-  generatedAt: ISODateTime;
+  config?: object;
+  generatedAt?: ISODateTime;
   fallbackGlyphIds?: UUID[];
 }
-
 export interface RenderProject {
   id: UUID;
   title: string;
@@ -145,14 +107,12 @@ export interface RenderProject {
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
-
 export interface ExportedFile {
   name: string;
   mimeType: string;
   size: number;
   createdAt: ISODateTime;
 }
-
 export interface FontProject {
   id: UUID;
   name: string;
@@ -169,7 +129,6 @@ export interface FontProject {
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
-
 export type SyncEntityType =
   | "glyphCatalog"
   | "glyphSample"
@@ -179,7 +138,6 @@ export type SyncEntityType =
   | "fontProject";
 export type SyncOperation = "create" | "update" | "delete";
 export type SyncOperationStatus = "pending" | "processing" | "synced" | "failed";
-
 export interface SyncOutbox {
   id: UUID;
   operationId: UUID;
@@ -194,14 +152,12 @@ export interface SyncOutbox {
   status: SyncOperationStatus;
   lastErrorCode: string | null;
 }
-
 export interface ExportJob {
   id: UUID;
   createdAt: ISODateTime;
   status: "queued" | "processing" | "completed" | "failed";
   format: "svg" | "png" | "pdf" | "ttf" | "otf";
 }
-
 export interface SyncMetadataRecord {
   key: string;
   value: string | number | boolean | null;

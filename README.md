@@ -10,13 +10,13 @@
 - Shared UI components สำหรับปุ่ม ฟอร์ม การ์ด dialog และสถานะ
 - Local IndexedDB database ผ่าน Dexie พร้อม domain types และ repository layer
 - Collect workspace สำหรับวาดและบันทึก raw pointer strokes จาก pen, touch หรือ mouse
-- Glyph Library สำหรับค้นหา/กรอง catalog, เปรียบเทียบ variants, แก้ metadata และจัดการ random-pool eligibility\n- Thai Shaping Lab สำหรับตรวจ Unicode clusters, HarfBuzz glyph IDs/positions และ sample-aware fallback prototype
-- Coverage Analyzer สำหรับ single-glyph coverage พร้อม threshold ที่ปรับได้ และสรุป composition/word records แยกต่างหาก
+- Glyph Library สำหรับค้นหา/กรอง catalog, เปรียบเทียบ variants, แก้ metadata และจัดการ random-pool eligibility\n- Thai Shaping Lab สำหรับตรวจ Unicode clusters, HarfBuzz glyph IDs/positions และ sample-aware rendering
+- Experimental Randomized Handwriting Renderer แยกจาก UI: seeded PRNG, 5 rendering modes, weighted sample selection, bounded transforms, Thai mark-safe placement และ render manifest\n- Coverage Analyzer สำหรับ single-glyph coverage พร้อม threshold ที่ปรับได้ และสรุป composition/word records แยกต่างหาก
 - Vitest, ESLint, TypeScript checks และ GitHub Actions
 
 ## Architecture and scope
 
-โปรเจกต์ใช้ local-first architecture ข้อมูล glyph, sample และ raw stroke payload ถูกจัดเก็บใน IndexedDB ของ browser/device นั้น ๆ ยังไม่มี Cloud Sync, handwriting renderer, TTF/OTF font export หรือการคำนวณ missing-word coverage จาก target-word catalog
+โปรเจกต์ใช้ local-first architecture ข้อมูล glyph, sample และ raw stroke payload ถูกจัดเก็บใน IndexedDB ของ browser/device นั้น ๆ ยังไม่มี Cloud Sync, production export หรือ TTF/OTF font export หรือการคำนวณ missing-word coverage จาก target-word catalog
 
 ดูรายละเอียดใน `docs/` และลำดับงานใน `prompts/`
 

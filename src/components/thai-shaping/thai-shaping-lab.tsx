@@ -1,28 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import type { GlyphCatalog } from "@/modules/glyphs/glyph-types";
 import {
-  createThaiShaper,
-  positionShapedGlyphs,
-  mapNormalizedSamplePointToFontUnits,
-  sampleStrokeWidthInFontUnits,
   THAI_SAMPLE_RENDERER_TEXT,
   THAI_TEST_CORPUS,
-  type HandwritingSampleAsset,
-  type PositionedSampleGlyph,
+  createThaiShaper,
   type ThaiShapingResult,
   type ThaiShaper,
 } from "@/modules/text";
-import { localDatabase } from "@/modules/storage/db";
+import {
+  loadRendererDataset,
+  renderShapedText,
+  type RendererConfig,
+  type RendererDataset,
+  type RendererMode,
+  type RendererOutput,
+} from "@/modules/renderer";
 
 const FONT_URL = "/fonts/NotoSansThai_400Regular.ttf";
 const PREVIEW_SCALE = 0.12;
 const PREVIEW_BASELINE = 132;
 const PREVIEW_LEFT = 18;
+const DEFAULT_SEED = 20261220;
 
 interface CorpusResult {
   text: string;
@@ -32,57 +34,31 @@ interface CorpusResult {
   graphemeCount: number;
 }
 
-function buildSamplePath(
-  placement: PositionedSampleGlyph,
-): Array<{ path: string; color: string; width: number }> {
-  const { glyph, sample } = placement;
-  if (!sample || !glyph.extents) return [];
-
-  const result: Array<{ path: string; color: string; width: number }> = [];
-  for (const stroke of sample.payload.strokes) {
-    const commands = stroke.points.map((point, index) => {
-      const mapped = mapNormalizedSamplePointToFontUnits(
-        point,
-        sample.sample,
-        glyph.extents!,
-      );
-      return (index === 0 ? "M " : "L ") + mapped.x + " " + mapped.y;
-    });
-
-    if (commands.length === 0) continue;
-    result.push({
-      path: commands.join(" "),
-      color: stroke.color,
-      width: sampleStrokeWidthInFontUnits(
-        stroke.width,
-        sample.payload,
-        glyph.extents,
-      ),
-    });
-  }
-  return result;
+function strokePath(points: Array<{ x: number; y: number }>): string {
+  return points
+    .map((point, index) =>
+      (index === 0 ? "M " : "L ") + point.x + " " + point.y,
+    )
+    .join(" ");
 }
 
 function ShapedPreview({
-  placements,
   result,
+  rendered,
 }: {
-  placements: PositionedSampleGlyph[];
   result: ThaiShapingResult;
+  rendered: RendererOutput;
 }) {
   const widthUnits = Math.max(
     1,
     result.glyphs.reduce((sum, glyph) => sum + glyph.xAdvance, 0),
   );
   const viewWidth = Math.max(250, widthUnits * PREVIEW_SCALE + PREVIEW_LEFT * 2);
-  const handwritingCount = placements.filter(
-    (placement) => placement.sample && placement.glyph.extents,
-  ).length;
 
   return (
     <div className="thai-preview-wrap">
       <svg
-        aria-label="Thai shaped glyph preview using reference font or local handwriting samples"
+        aria-label="Thai handwriting render with reference-font fallback"
         className="thai-preview-svg"
         role="img"
         viewBox={"0 0 " + viewWidth + " 180"}
@@ -94,28 +70,37 @@ function ShapedPreview({
           y2={PREVIEW_BASELINE}
           className="thai-preview-baseline"
         />
-        {placements.map((placement, index) => {
+        {rendered.glyphs.map((placement, index) => {
           const { glyph } = placement;
           const x = PREVIEW_LEFT + placement.originX * PREVIEW_SCALE;
           const y = PREVIEW_BASELINE - placement.originY * PREVIEW_SCALE;
-          const paths = buildSamplePath(placement);
 
           return (
             <g
               key={glyph.glyphId + "-" + glyph.cluster + "-" + index}
               transform={"translate(" + x + " " + y + ") scale(" + PREVIEW_SCALE + " " + -PREVIEW_SCALE + ")"}
             >
-              {paths.length > 0 ? (
-                paths.map((stroke, strokeIndex) => (
-                  <path
-                    d={stroke.path}
-                    fill="none"
-                    key={strokeIndex}
-                    stroke={stroke.color}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={stroke.width}
-                  />
+              {placement.sample && placement.strokes.length > 0 ? (
+                placement.strokes.map((stroke, strokeIndex) => (
+                  <g key={strokeIndex}>
+                    {stroke.points.length > 1 ? (
+                      <path
+                        d={strokePath(stroke.points)}
+                        fill="none"
+                        stroke={stroke.color}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={stroke.width}
+                      />
+                    ) : stroke.points.length === 1 ? (
+                      <circle
+                        cx={stroke.points[0].x}
+                        cy={stroke.points[0].y}
+                        fill={stroke.color}
+                        r={Math.max(0.5, stroke.width / 2)}
+                      />
+                    ) : null}
+                  </g>
                 ))
               ) : (
                 <path className="thai-reference-glyph" d={glyph.path} />
@@ -125,70 +110,35 @@ function ShapedPreview({
         })}
       </svg>
       <div className="thai-preview-caption">
-        <span>{result.glyphs.length} shaped glyphs</span>
-        <span>{handwritingCount} handwriting replacements</span>
-        <span>{placements.length - handwritingCount} reference fallbacks</span>
+        <span>{rendered.coverage.glyphCount} shaped glyphs</span>
+        <span>{rendered.coverage.handwritingGlyphCount} handwriting replacements</span>
+        <span>{rendered.coverage.fallbackGlyphCount} reference fallbacks</span>
       </div>
     </div>
   );
 }
 
-async function loadActiveSampleAssets(
-  shapedGlyphs: ThaiShapingResult["glyphs"],
-): Promise<Map<string, HandwritingSampleAsset>> {
-  const sourceCharacters = Array.from(
-    new Set(
-      shapedGlyphs
-        .map((glyph) => glyph.sourceCharacter)
-        .filter((character): character is string => Boolean(character)),
-    ),
-  );
-  if (sourceCharacters.length === 0) return new Map();
+const MODE_LABELS: Record<RendererMode, string> = {
+  natural: "Natural",
+  realistic: "Realistic",
+  clean: "Clean",
+  random: "Random",
+  consistent: "Consistent",
+};
 
-  const catalog = await localDatabase.glyphCatalog.toArray();
-  const matchingGlyphs = catalog.filter((glyph) =>
-    sourceCharacters.includes(glyph.character),
-  );
-  if (matchingGlyphs.length === 0) return new Map();
-
-  const glyphById = new Map(matchingGlyphs.map((glyph) => [glyph.id, glyph]));
-  const activeSamples = await localDatabase.glyphSamples
-    .where("glyphId")
-    .anyOf(matchingGlyphs.map((glyph) => glyph.id))
-    .toArray();
-
-  const eligible = activeSamples.filter(
-    (sample) =>
-      sample.status === "active" &&
-      sample.deletedAt == null &&
-      sample.randomWeight > 0,
-  );
-
-  const payloadRecords = await Promise.all(
-    eligible.map(async (sample) => ({
-      sample,
-      glyph: glyphById.get(sample.glyphId),
-      payload: await localDatabase.strokePayloads.get(sample.strokePayloadId),
-    })),
-  );
-
-  const assets = new Map<string, HandwritingSampleAsset>();
-  for (const record of payloadRecords) {
-    if (
-      !record.glyph ||
-      !record.payload ||
-      record.payload.strokes.length === 0 ||
-      assets.has(record.glyph.character)
-    ) {
-      continue;
-    }
-    assets.set(record.glyph.character, {
-      character: record.glyph.character,
-      sample: record.sample,
-      payload: record.payload,
-    });
+function formatFallbackReason(reason: string | null): string {
+  switch (reason) {
+    case "unmapped-source":
+      return "Source mapping is ambiguous";
+    case "no-sample":
+      return "No saved sample";
+    case "no-eligible-sample":
+      return "No Active sample with valid stroke data";
+    case "missing-reference-extents":
+      return "Reference glyph extents unavailable";
+    default:
+      return "—";
   }
-  return assets;
 }
 
 export function ThaiShapingLab() {
@@ -199,9 +149,12 @@ export function ThaiShapingLab() {
   const [text, setText] = useState(THAI_SAMPLE_RENDERER_TEXT);
   const [result, setResult] = useState<ThaiShapingResult | null>(null);
   const [corpusResults, setCorpusResults] = useState<CorpusResult[]>([]);
-  const [sampleAssets, setSampleAssets] = useState<Map<string, HandwritingSampleAsset>>(
-    new Map(),
-  );
+  const [dataset, setDataset] = useState<RendererDataset>({ revision: 0, samples: [] });
+  const [rendered, setRendered] = useState<RendererOutput | null>(null);
+  const [rendererMode, setRendererMode] = useState<RendererMode>("natural");
+  const [renderedMode, setRenderedMode] = useState<RendererMode>("natural");
+  const [seedInput, setSeedInput] = useState(String(DEFAULT_SEED));
+  const [seedError, setSeedError] = useState("");
   const [sampleLoadError, setSampleLoadError] = useState("");
 
   useEffect(() => {
@@ -228,21 +181,29 @@ export function ThaiShapingLab() {
         });
         const initialResult = engine.shape(THAI_SAMPLE_RENDERER_TEXT);
 
-        let assets = new Map<string, HandwritingSampleAsset>();
-        let assetsError = "";
+        let initialDataset: RendererDataset = { revision: 0, samples: [] };
+        let loadError = "";
         try {
-          assets = await loadActiveSampleAssets(initialResult.glyphs);
+          initialDataset = await loadRendererDataset();
         } catch {
-          assetsError = "Local handwriting samples could not be read. The reference-font preview is still available.";
+          loadError = "Local handwriting data could not be read. The reference-font fallback remains available.";
         }
+
+        const initialConfig: RendererConfig = {
+          mode: "natural",
+          seed: DEFAULT_SEED,
+        };
+        const initialRender = renderShapedText(initialResult, initialDataset, initialConfig);
 
         if (cancelled) return;
         setShaper(engine);
         setFontName("Noto Sans Thai Regular · " + engine.upem + " UPEM");
         setCorpusResults(report);
+        setDataset(initialDataset);
         setResult(initialResult);
-        setSampleAssets(assets);
-        setSampleLoadError(assetsError);
+        setRendered(initialRender);
+        setRenderedMode("natural");
+        setSampleLoadError(loadError);
         setLoading(false);
       } catch (loadError) {
         if (cancelled) return;
@@ -261,21 +222,39 @@ export function ThaiShapingLab() {
     };
   }, []);
 
-  const placements = useMemo(
-    () => (result ? positionShapedGlyphs(result.glyphs, sampleAssets) : []),
-    [result, sampleAssets],
-  );
-
   const handleShape = async () => {
     if (!shaper) return;
-    const next = shaper.shape(text);
-    setResult(next);
-    setSampleAssets(new Map());
+
+    const nextSeed = Number(seedInput);
+    if (!Number.isSafeInteger(nextSeed) || nextSeed < 0 || nextSeed > 0xffffffff) {
+      setSeedError("Seed must be an integer from 0 to 4,294,967,295.");
+      return;
+    }
+
+    setSeedError("");
+    const nextResult = shaper.shape(text);
+    let nextDataset = dataset;
     try {
-      setSampleAssets(await loadActiveSampleAssets(next.glyphs));
+      nextDataset = await loadRendererDataset();
       setSampleLoadError("");
     } catch {
-      setSampleLoadError("Local handwriting samples could not be read. The reference-font preview is still available.");
+      setSampleLoadError("The latest local dataset could not be read. The previously loaded dataset is still in use.");
+    }
+
+    try {
+      const nextConfig: RendererConfig = { mode: rendererMode, seed: nextSeed };
+      const nextRender = renderShapedText(nextResult, nextDataset, nextConfig);
+      setDataset(nextDataset);
+      setResult(nextResult);
+      setRendered(nextRender);
+      setRenderedMode(rendererMode);
+      setError("");
+    } catch (renderError) {
+      setError(
+        renderError instanceof Error
+          ? renderError.message
+          : "The handwriting renderer could not render this text.",
+      );
     }
   };
 
@@ -283,10 +262,10 @@ export function ThaiShapingLab() {
     <section className="page-stack thai-lab-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">TECHNICAL SPIKE · UNICODE 17</p>
+          <p className="eyebrow">UNICODE SHAPING · EXPERIMENTAL RENDERER</p>
           <h1>Thai Shaping Lab</h1>
           <p className="page-description">
-            Inspect Unicode clusters and HarfBuzz glyph positioning before building the full renderer.
+            Shape original Thai text, render saved handwriting variants and inspect fallback coverage.
           </p>
         </div>
         <Badge tone={loading ? "warning" : error ? "danger" : "success"}>
@@ -294,10 +273,8 @@ export function ThaiShapingLab() {
         </Badge>
       </div>
 
-      {loading && <LoadingState label="Loading local reference font and shaping the Thai corpus…" />}
-      {error && (
-        <ErrorState description={error} title="Thai shaping initialization failed" />
-      )}
+      {loading && <LoadingState label="Loading local reference font, shaping engine and handwriting dataset…" />}
+      {error && <ErrorState description={error} title="Thai renderer initialization failed" />}
 
       {!loading && !error && shaper && (
         <>
@@ -315,8 +292,8 @@ export function ThaiShapingLab() {
               <strong>Intl.Segmenter + UAX #29 fallback</strong>
             </div>
             <div>
-              <span>Font source</span>
-              <strong>Local TTF · SIL OFL 1.1</strong>
+              <span>Local dataset</span>
+              <strong>Revision {dataset.revision} · {dataset.samples.length} stored variants</strong>
             </div>
           </section>
 
@@ -340,34 +317,76 @@ export function ThaiShapingLab() {
               <span>
                 NFC lookup: <strong>{text.normalize("NFC") || "—"}</strong>
               </span>
-              <Button disabled={!text.trim()} onClick={handleShape} size="sm" variant="primary">
-                Shape text
+            </div>
+
+            <div className="thai-lab-render-controls">
+              <label className="library-field">
+                <span>Renderer mode</span>
+                <select
+                  className="library-control"
+                  onChange={(event) => setRendererMode(event.target.value as RendererMode)}
+                  value={rendererMode}
+                >
+                  {Object.entries(MODE_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="library-field">
+                <span>Seed (unsigned 32-bit integer)</span>
+                <input
+                  className="library-control"
+                  max="4294967295"
+                  min="0"
+                  onChange={(event) => setSeedInput(event.target.value)}
+                  step="1"
+                  type="number"
+                  value={seedInput}
+                />
+              </label>
+            </div>
+            {seedError && <p className="thai-lab-warning" role="alert">{seedError}</p>}
+            <div className="thai-lab-editor-footer">
+              <span>Same seed + same dataset revision + same mode produces the same render.</span>
+              <Button disabled={!text.trim()} onClick={() => void handleShape()} size="sm" variant="primary">
+                Shape and render
               </Button>
             </div>
           </section>
 
-          {result && (
+          {result && rendered && (
             <section className="surface-card thai-lab-result-panel">
               <div className="thai-lab-section-heading">
                 <div>
-                  <p className="eyebrow">POSITIONED GLYPH RUN</p>
-                  <h2>Sample renderer prototype</h2>
+                  <p className="eyebrow">RENDERED GLYPH RUN</p>
+                  <h2>Randomized handwriting preview</h2>
                   <p>
-                    Glyph paths are positioned from HarfBuzz advances and offsets. Local Active samples replace only the matching source glyph; other glyphs remain reference fallbacks.
+                    HarfBuzz advances and offsets remain authoritative. Variation is bounded and Thai marks receive tighter limits; unsupported source mappings use the reference font.
                   </p>
                 </div>
-                <Badge tone={result.clusterMapValid ? "success" : "danger"}>
+                <Badge tone={result.clusterMapValid ? "success" : "warning"}>
                   {result.clusterMapValid ? "Cluster map valid" : "Cluster map needs review"}
                 </Badge>
               </div>
 
-              <ShapedPreview placements={placements} result={result} />
+              <ShapedPreview result={result} rendered={rendered} />
 
               <div className="thai-lab-result-stats">
                 <div><span>Input graphemes</span><strong>{result.graphemes.length}</strong></div>
-                <div><span>Output glyphs</span><strong>{result.glyphs.length}</strong></div>
-                <div><span>Advance X</span><strong>{result.totalAdvanceX}</strong></div>
-                <div><span>Source spans covered</span><strong>{result.sourceCoverageComplete ? "Yes" : "Partial"}</strong></div>
+                <div><span>Output glyphs</span><strong>{rendered.coverage.glyphCount}</strong></div>
+                <div><span>Handwriting</span><strong>{rendered.coverage.handwritingGlyphCount}</strong></div>
+                <div><span>Reference fallback</span><strong>{rendered.coverage.fallbackGlyphCount}</strong></div>
+              </div>
+
+              <div className="thai-lab-manifest">
+                <div><span>Mode</span><strong>{MODE_LABELS[renderedMode]}</strong></div>
+                <div><span>Seed</span><strong>{rendered.manifest.seed}</strong></div>
+                <div><span>Dataset revision</span><strong>{rendered.manifest.datasetRevision}</strong></div>
+                <div><span>Unique selected samples</span><strong>{rendered.manifest.sampleIds.length}</strong></div>
+                <details>
+                  <summary>Render manifest · selected sample IDs</summary>
+                  <code>{rendered.manifest.sampleIds.length > 0 ? rendered.manifest.sampleIds.join("\n") : "No handwriting samples selected."}</code>
+                </details>
               </div>
 
               {sampleLoadError && <p className="thai-lab-warning">{sampleLoadError}</p>}
@@ -383,11 +402,12 @@ export function ThaiShapingLab() {
                       <th>Advance (x, y)</th>
                       <th>Offset (x, y)</th>
                       <th>Replacement</th>
+                      <th>Fallback reason</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {placements.map((placement, index) => (
-                      <tr key={placement.glyph.glyphId + "-" + index}>
+                    {rendered.glyphs.map((placement, index) => (
+                      <tr key={placement.glyph.glyphId + "-" + placement.glyph.cluster + "-" + index}>
                         <td>{index}</td>
                         <td>{placement.glyph.glyphId}</td>
                         <td>{placement.glyph.cluster}</td>
@@ -400,13 +420,14 @@ export function ThaiShapingLab() {
                             {placement.sample ? "Handwriting" : "Reference"}
                           </Badge>
                         </td>
+                        <td>{formatFallbackReason(placement.fallbackReason)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <p className="thai-lab-footnote">
-                Cluster values are UTF-16 source offsets. GID is HarfBuzz&apos;s output glyph index, not a Unicode code point. Mark positions are not randomized.
+                Cluster values are UTF-16 source offsets. GID is HarfBuzz&apos;s output glyph index, not a Unicode code point. Random variation changes sample geometry and inter-cluster placement only; it does not overwrite shaping advances or offsets.
               </p>
             </section>
           )}
@@ -436,12 +457,13 @@ export function ThaiShapingLab() {
           </section>
 
           <section className="surface-card thai-lab-notes">
-            <p className="eyebrow">READING THE RESULT</p>
+            <p className="eyebrow">RENDERER RULES</p>
             <ul>
-              <li>Clusters identify source-text spans. They are not the same thing as final glyph IDs or a universal one-character/one-glyph mapping.</li>
-              <li>Advances move the pen position; offsets position each glyph relative to that pen position.</li>
-              <li>For Thai marks, HarfBuzz supplies the placement. A handwriting sample is substituted inside that positioned glyph box; the original shaping advance and offset remain unchanged.</li>
-              <li>Only samples already saved as Active in this browser are eligible. No example samples are generated for this lab.</li>
+              <li>Only real local samples marked Active, not soft-deleted, with positive random weight and valid stroke data are eligible.</li>
+              <li>Natural, Realistic, Clean, Random and Consistent use bounded mode-specific variation. Thai marks have narrower scale and rotation limits than base glyphs.</li>
+              <li>Sample baseline and explicit baseline/top/bottom/attachment anchors control the local sample pivot. HarfBuzz mark offsets remain unchanged; anchors do not replace GPOS shaping data.</li>
+              <li>When no unambiguous source mapping or eligible sample exists, the reference font remains visible and the reason appears in coverage.</li>
+              <li>Rendering creates new geometry in memory. It never edits raw stroke samples or writes generated output back to IndexedDB.</li>
             </ul>
           </section>
         </>

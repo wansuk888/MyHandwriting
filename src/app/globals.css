@@ -245,3 +245,30 @@
   .thai-lab-editor-footer .button { width: 100%; }
   .thai-lab-result-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Randomized handwriting renderer */
+.thai-lab-render-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.thai-lab-manifest {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+.thai-lab-manifest > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.thai-lab-manifest span { color: var(--muted); font-size: 9px; }
+.thai-lab-manifest strong { overflow-wrap: anywhere; color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+.thai-lab-manifest details { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--border); }
+.thai-lab-manifest summary { color: var(--text); cursor: pointer; font-size: 10px; font-weight: 650; }
+.thai-lab-manifest code { display: block; max-height: 130px; overflow: auto; margin-top: 8px; color: var(--muted); font-size: 9px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .thai-lab-render-controls { grid-template-columns: 1fr; }
+  .thai-lab-manifest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
