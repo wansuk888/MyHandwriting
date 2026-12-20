@@ -2,6 +2,7 @@ import { Monitor, ShieldCheck } from "lucide-react";
 import { ThemeControl } from "@/components/app-shell/theme-control";
 import { Card } from "@/components/ui/card";
 import { CloudSyncSettings } from "@/components/settings/cloud-sync-settings";
+import { BackupSettings } from "@/components/settings/backup-settings";
 
 export default function SettingsPage() {
   return (
@@ -56,6 +57,7 @@ export default function SettingsPage() {
         </Card>
       </section>
 
+      <BackupSettings />
       <CloudSyncSettings />
     </section>
   );
