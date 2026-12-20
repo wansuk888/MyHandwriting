@@ -186,3 +186,62 @@
   .library-sample-actions { display: grid; grid-template-columns: 1fr; }
   .library-sample-actions .button { width: 100%; }
 }
+
+/* Unicode and Thai shaping technical spike */
+.thai-lab-page { gap: 18px; }
+.thai-lab-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+.thai-lab-summary > div { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.thai-lab-summary span { color: var(--muted); font-size: 10px; }
+.thai-lab-summary strong { overflow-wrap: anywhere; color: var(--text); font-size: 11px; font-weight: 650; }
+.thai-lab-editor, .thai-lab-result-panel, .thai-lab-corpus-panel, .thai-lab-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 18px;
+}
+.thai-lab-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.thai-lab-section-heading h2 { margin: 0; color: var(--text); font-size: 15px; font-weight: 680; }
+.thai-lab-section-heading p:not(.eyebrow) { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.thai-lab-textarea { min-height: 76px; resize: vertical; font-size: 16px; line-height: 1.8; }
+.thai-lab-editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.thai-lab-editor-footer > span { min-width: 0; overflow-wrap: anywhere; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.thai-lab-editor-footer strong { color: var(--text); font-weight: 650; }
+.thai-preview-wrap { overflow: hidden; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft); }
+.thai-preview-svg { display: block; width: 100%; min-height: 170px; color: var(--text); }
+.thai-preview-baseline { stroke: var(--border); stroke-dasharray: 4 5; stroke-width: 1.4; }
+.thai-reference-glyph { fill: var(--text); }
+.thai-preview-caption { display: flex; flex-wrap: wrap; gap: 8px 17px; padding: 9px 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 9px; }
+.thai-lab-result-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.thai-lab-result-stats > div { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); }
+.thai-lab-result-stats span { color: var(--muted); font-size: 9px; }
+.thai-lab-result-stats strong { color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; }
+.thai-lab-glyph-table-wrap { overflow: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 9px; }
+.thai-lab-glyph-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 10px; }
+.thai-lab-glyph-table th, .thai-lab-glyph-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.thai-lab-glyph-table th { background: var(--surface-soft); color: var(--muted); font-weight: 650; }
+.thai-lab-glyph-table td { color: var(--text); font-variant-numeric: tabular-nums; }
+.thai-lab-glyph-table tbody tr:last-child td { border-bottom: 0; }
+.thai-lab-footnote { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.65; }
+.thai-lab-warning { margin: 0; color: var(--warning); font-size: 10px; line-height: 1.6; }
+.thai-lab-corpus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+.thai-lab-corpus-item { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); }
+.thai-lab-corpus-item strong { color: var(--text); font-size: 17px; font-weight: 550; }
+.thai-lab-corpus-item span { color: var(--muted); font-size: 9px; }
+.thai-lab-notes ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.thai-lab-notes li::marker { color: var(--accent); }
+
+@media (max-width: 850px) {
+  .thai-lab-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .thai-lab-summary { gap: 12px; padding: 13px; }
+  .thai-lab-editor, .thai-lab-result-panel, .thai-lab-corpus-panel, .thai-lab-notes { padding: 13px; }
+  .thai-lab-editor-footer { align-items: flex-start; flex-direction: column; }
+  .thai-lab-editor-footer .button { width: 100%; }
+  .thai-lab-result-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

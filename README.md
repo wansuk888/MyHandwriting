@@ -10,7 +10,7 @@
 - Shared UI components สำหรับปุ่ม ฟอร์ม การ์ด dialog และสถานะ
 - Local IndexedDB database ผ่าน Dexie พร้อม domain types และ repository layer
 - Collect workspace สำหรับวาดและบันทึก raw pointer strokes จาก pen, touch หรือ mouse
-- Glyph Library สำหรับค้นหา/กรอง catalog, เปรียบเทียบ variants, แก้ metadata และจัดการ random-pool eligibility
+- Glyph Library สำหรับค้นหา/กรอง catalog, เปรียบเทียบ variants, แก้ metadata และจัดการ random-pool eligibility\n- Thai Shaping Lab สำหรับตรวจ Unicode clusters, HarfBuzz glyph IDs/positions และ sample-aware fallback prototype
 - Coverage Analyzer สำหรับ single-glyph coverage พร้อม threshold ที่ปรับได้ และสรุป composition/word records แยกต่างหาก
 - Vitest, ESLint, TypeScript checks และ GitHub Actions
 

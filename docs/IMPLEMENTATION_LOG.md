@@ -67,3 +67,17 @@ Implemented:
 - Added unit tests for coverage thresholds, filtering, active-only coverage, random-pool eligibility, composition counts and soft deletion.
 
 See docs/GLYPH_LIBRARY.md for coverage rules and current limitations.
+
+
+## Prompt 06 — Unicode and Thai Shaping Technical Spike
+
+Implemented:
+- Unicode grapheme segmentation using native Intl.Segmenter with unicode-segmenter (UAX #29, Unicode 17.0.0) as a tested fallback.
+- Separate original text and NFC-normalized lookup text; shaping retains the user's original input.
+- Pinned harfbuzzjs 1.6.4 and bundled a local Noto Sans Thai Regular TTF with SIL OFL 1.1 license and attribution.
+- Added a Thai corpus shaping adapter that returns glyph IDs, UTF-16 source clusters, GDEF classes, advances, offsets, reference paths and extents.
+- Added source-span validation and a stacked base + below mark + above mark proof using กุ้.
+- Added a sample-aware layout prototype that substitutes only matching Active local samples while retaining HarfBuzz advances/offsets; unmapped glyphs use the reference-font fallback.
+- Added a browser report at /thai-shaping-lab and integration tests that shape the full corpus through HarfBuzz WASM.
+
+The result is an experimental shaping spike, not a production renderer. See docs/THAI_SHAPING_SPIKE.md for decisions, licenses, test scope and remaining gaps.

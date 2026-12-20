@@ -92,29 +92,7 @@ export function finalizeStroke(
 }
 
 export function getGraphemeSegments(value: string): string[] {
-  const Segmenter = (
-    Intl as unknown as {
-      Segmenter?: new (
-        locales?: string | string[],
-        options?: { granularity: "grapheme" },
-      ) => { segment: (input: string) => Iterable<{ segment: string }> };
-    }
-  ).Segmenter;
-
-  if (Segmenter) {
-    const segmenter = new Segmenter("th", { granularity: "grapheme" });
-    return Array.from(segmenter.segment(value), (item) => item.segment);
-  }
-
-  const segments: string[] = [];
-  for (const character of Array.from(value)) {
-    if (/^\p{M}$/u.test(character) && segments.length > 0) {
-      segments[segments.length - 1] += character;
-    } else {
-      segments.push(character);
-    }
-  }
-  return segments;
+  return segmentGraphemes(value).segments;
 }
 
 export function getSingleGrapheme(value: string): string | null {
