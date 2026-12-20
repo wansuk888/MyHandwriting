@@ -7,7 +7,7 @@
 - **Grapheme segmentation:** native `Intl.Segmenter("th", { granularity: "grapheme" })` when present; `unicode-segmenter@0.17.3` is the UAX #29 Unicode 17.0.0 fallback. The package declares MIT.
 - **Original and lookup text:** shaping receives the exact original string. An NFC-normalized copy is retained separately for lookup and comparison; normalization does not overwrite the source text.
 
-## Architecture
+## Bundler compatibility\n\nHarfBuzzJS includes a Node.js-only dynamic import of the built-in `module` package. Next.js 16.5 Turbopack resolves that import while building the browser bundle, even though the Node branch is unused there. The project aliases `module` to a browser-only shim for the browser target; server builds continue to use the native Node.js module. The shim throws if the Node-only branch is ever unexpectedly reached in a browser.\n\n## Architecture
 
 ```text
 Original Unicode string

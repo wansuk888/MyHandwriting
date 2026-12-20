@@ -78,6 +78,6 @@ Implemented:
 - Added a Thai corpus shaping adapter that returns glyph IDs, UTF-16 source clusters, GDEF classes, advances, offsets, reference paths and extents.
 - Added source-span validation and a stacked base + below mark + above mark proof using กุ้.
 - Added a sample-aware layout prototype that substitutes only matching Active local samples while retaining HarfBuzz advances/offsets; unmapped glyphs use the reference-font fallback.
-- Added a browser report at /thai-shaping-lab and integration tests that shape the full corpus through HarfBuzz WASM.
+- Added a browser report at /thai-shaping-lab and integration tests that shape the full corpus through HarfBuzz WASM.\n- Added a browser-only Turbopack alias for HarfBuzzJS's unused Node createRequire branch; server-side Node module resolution remains native.
 
 The result is an experimental shaping spike, not a production renderer. See docs/THAI_SHAPING_SPIKE.md for decisions, licenses, test scope and remaining gaps.
