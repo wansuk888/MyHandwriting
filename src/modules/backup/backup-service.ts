@@ -493,13 +493,15 @@ export async function createBackupBlob(
     collectionSessions, renderProjects, fontProjects,
   ] = await database.transaction(
     "r",
-    database.glyphCatalog,
-    database.glyphSamples,
-    database.strokePayloads,
-    database.compositionSamples,
-    database.collectionSessions,
-    database.renderProjects,
-    database.fontProjects,
+    [
+      database.glyphCatalog,
+      database.glyphSamples,
+      database.strokePayloads,
+      database.compositionSamples,
+      database.collectionSessions,
+      database.renderProjects,
+      database.fontProjects,
+    ],
     async () => Promise.all([
       database.glyphCatalog.toArray(),
       database.glyphSamples.toArray(),
@@ -653,13 +655,15 @@ export async function importBackupFile(
 
   await database.transaction(
     "rw",
-    database.glyphCatalog,
-    database.glyphSamples,
-    database.strokePayloads,
-    database.compositionSamples,
-    database.collectionSessions,
-    database.renderProjects,
-    database.fontProjects,
+    [
+      database.glyphCatalog,
+      database.glyphSamples,
+      database.strokePayloads,
+      database.compositionSamples,
+      database.collectionSessions,
+      database.renderProjects,
+      database.fontProjects,
+    ],
     async () => {
       const existing = await loadExisting(database);
       const existingGlyphById = new Map(existing.glyphCatalog.map((record) => [record.id, record]));
