@@ -491,15 +491,25 @@ export async function createBackupBlob(
   const [
     glyphCatalog, glyphSamples, strokePayloads, compositionSamples,
     collectionSessions, renderProjects, fontProjects,
-  ] = await Promise.all([
-    database.glyphCatalog.toArray(),
-    database.glyphSamples.toArray(),
-    database.strokePayloads.toArray(),
-    database.compositionSamples.toArray(),
-    database.collectionSessions.toArray(),
-    database.renderProjects.toArray(),
-    database.fontProjects.toArray(),
-  ]);
+  ] = await database.transaction(
+    "r",
+    database.glyphCatalog,
+    database.glyphSamples,
+    database.strokePayloads,
+    database.compositionSamples,
+    database.collectionSessions,
+    database.renderProjects,
+    database.fontProjects,
+    async () => Promise.all([
+      database.glyphCatalog.toArray(),
+      database.glyphSamples.toArray(),
+      database.strokePayloads.toArray(),
+      database.compositionSamples.toArray(),
+      database.collectionSessions.toArray(),
+      database.renderProjects.toArray(),
+      database.fontProjects.toArray(),
+    ]),
+  );
   const values: Record<DataPath, unknown> = {
     "data/glyph-catalog.json": glyphCatalog,
     "data/glyph-samples.json": glyphSamples,
@@ -537,6 +547,7 @@ export async function createBackupBlob(
       fontProjects: fontProjects.length,
     },
   };
+  parseBackupData(new Map(entries.map((entry) => [entry.name, entry.data])), manifest);
   entries.unshift({ name: "manifest.json", data: jsonBytes(manifest) });
   const zip = encodeStoredZip(entries);
   if (zip.length > MAX_BACKUP_BYTES) throw new Error("The backup ZIP exceeds the 100 MB size limit.");
@@ -659,7 +670,10 @@ export async function importBackupFile(
       for (const incoming of data.glyphCatalog) {
         const sameId = existingGlyphById.get(incoming.id);
         const sameCode = existingGlyphByCode.get(incoming.codePoint);
-        if (sameId && sameCode && sameId.id !== sameCode.id) {
+        if (
+          (sameId && sameCode && sameId.id !== sameCode.id) ||
+          (sameId && sameId.codePoint !== incoming.codePoint && !sameCode)
+        ) {
           throw new Error(`Cannot safely resolve the glyph ID and code point conflict for ${incoming.codePoint}. No data was imported.`);
         }
         const target = sameId ?? sameCode;
