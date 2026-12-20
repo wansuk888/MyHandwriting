@@ -203,8 +203,11 @@ export function encodeStoredZip(entries: Array<{ name: string; data: Uint8Array 
 }
 
 export function decodeStoredZip(bytes: Uint8Array): Map<string, Uint8Array> {
-  if (bytes.byteLength < 22 || bytes.byteLength > MAX_BACKUP_BYTES) {
-    throw new Error("The backup archive is empty or exceeds the 100 MB limit.");
+  if (bytes.byteLength > MAX_BACKUP_BYTES) {
+    throw new Error("The backup archive exceeds the 100 MB limit.");
+  }
+  if (bytes.byteLength < 22) {
+    throw new Error("The backup file is too small to be a valid ZIP archive.");
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const minimumEnd = Math.max(0, bytes.length - 65_557);
