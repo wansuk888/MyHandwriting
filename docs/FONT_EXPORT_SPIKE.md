@@ -5,7 +5,7 @@
 
 ## Executive result
 
-A small synthetic dataset can be compiled into a reopenable TrueType font with actual vector `glyf` outlines, Unicode `cmap`, horizontal metrics, GPOS mark attachment/mark-to-mark positioning, and GSUB stylistic/contextual alternates. No raster image is embedded. The checked-in sample is **not generated from user handwriting**.
+A small synthetic dataset can be compiled into a reopenable TrueType font with actual vector `glyf` outlines, Unicode `cmap`, horizontal metrics, GPOS mark attachment/mark-to-mark positioning, and GSUB stylistic/contextual alternates. No raster image is embedded. The sample is generated entirely from synthetic test data; it contains **no real user handwriting**.
 
 The build produced:
 
