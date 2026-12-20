@@ -1,0 +1,405 @@
+{
+  "formatVersion": 1,
+  "font": {
+    "familyName": "MyHandwriting Spike Demo",
+    "styleName": "Regular",
+    "unitsPerEm": 1000,
+    "ascender": 1050,
+    "descender": -250
+  },
+  "glyphs": [
+    {
+      "glyphName": "thai_ko_kai",
+      "role": "base",
+      "unicode": "U+0E01",
+      "advanceWidth": 680,
+      "leftSideBearing": 45,
+      "baseline": 150,
+      "outlineHeight": 650,
+      "anchors": {
+        "top": [
+          0.52,
+          0.04
+        ],
+        "bottom": [
+          0.5,
+          0.92
+        ]
+      },
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 18,
+            "points": [
+              {
+                "x": 0.16,
+                "y": 0.79
+              },
+              {
+                "x": 0.16,
+                "y": 0.19
+              },
+              {
+                "x": 0.58,
+                "y": 0.19
+              },
+              {
+                "x": 0.78,
+                "y": 0.35
+              },
+              {
+                "x": 0.78,
+                "y": 0.76
+              }
+            ]
+          },
+          {
+            "width": 14,
+            "points": [
+              {
+                "x": 0.43,
+                "y": 0.2
+              },
+              {
+                "x": 0.56,
+                "y": 0.46
+              },
+              {
+                "x": 0.78,
+                "y": 0.46
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "thai_sara_i",
+      "role": "mark",
+      "unicode": "U+0E34",
+      "markClass": "top",
+      "markAnchor": [
+        0.5,
+        0.96
+      ],
+      "advanceWidth": 0,
+      "leftSideBearing": 0,
+      "baseline": 0,
+      "outlineHeight": 180,
+      "glyphWidth": 250,
+      "anchors": {
+        "top": [
+          0.5,
+          0.12
+        ]
+      },
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 12,
+            "points": [
+              {
+                "x": 0.3,
+                "y": 0.6
+              },
+              {
+                "x": 0.5,
+                "y": 0.18
+              },
+              {
+                "x": 0.7,
+                "y": 0.6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "thai_mai_ek",
+      "role": "mark",
+      "unicode": "U+0E48",
+      "markClass": "top",
+      "markAnchor": [
+        0.5,
+        0.96
+      ],
+      "advanceWidth": 0,
+      "leftSideBearing": 0,
+      "baseline": 0,
+      "outlineHeight": 180,
+      "glyphWidth": 250,
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 13,
+            "points": [
+              {
+                "x": 0.22,
+                "y": 0.72
+              },
+              {
+                "x": 0.48,
+                "y": 0.22
+              },
+              {
+                "x": 0.72,
+                "y": 0.72
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "latin_a",
+      "role": "base",
+      "unicode": "U+0041",
+      "advanceWidth": 650,
+      "leftSideBearing": 45,
+      "baseline": 120,
+      "outlineHeight": 650,
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 20,
+            "points": [
+              {
+                "x": 0.1,
+                "y": 0.9
+              },
+              {
+                "x": 0.48,
+                "y": 0.1
+              },
+              {
+                "x": 0.86,
+                "y": 0.9
+              }
+            ]
+          },
+          {
+            "width": 20,
+            "points": [
+              {
+                "x": 0.27,
+                "y": 0.62
+              },
+              {
+                "x": 0.69,
+                "y": 0.62
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "latin_a_alt",
+      "role": "variant",
+      "advanceWidth": 650,
+      "leftSideBearing": 45,
+      "baseline": 120,
+      "outlineHeight": 650,
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 28,
+            "points": [
+              {
+                "x": 0.13,
+                "y": 0.28
+              },
+              {
+                "x": 0.48,
+                "y": 0.83
+              },
+              {
+                "x": 0.84,
+                "y": 0.28
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "points": [
+              {
+                "x": 0.2,
+                "y": 0.76
+              },
+              {
+                "x": 0.76,
+                "y": 0.76
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "latin_b",
+      "role": "base",
+      "unicode": "U+0042",
+      "advanceWidth": 650,
+      "leftSideBearing": 45,
+      "baseline": 120,
+      "outlineHeight": 650,
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 20,
+            "points": [
+              {
+                "x": 0.18,
+                "y": 0.9
+              },
+              {
+                "x": 0.18,
+                "y": 0.1
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "points": [
+              {
+                "x": 0.18,
+                "y": 0.12
+              },
+              {
+                "x": 0.66,
+                "y": 0.12
+              },
+              {
+                "x": 0.78,
+                "y": 0.28
+              },
+              {
+                "x": 0.64,
+                "y": 0.5
+              },
+              {
+                "x": 0.18,
+                "y": 0.5
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "points": [
+              {
+                "x": 0.18,
+                "y": 0.5
+              },
+              {
+                "x": 0.67,
+                "y": 0.5
+              },
+              {
+                "x": 0.8,
+                "y": 0.7
+              },
+              {
+                "x": 0.65,
+                "y": 0.88
+              },
+              {
+                "x": 0.18,
+                "y": 0.88
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "glyphName": "latin_a_context_alt",
+      "role": "variant",
+      "advanceWidth": 650,
+      "leftSideBearing": 45,
+      "baseline": 120,
+      "outlineHeight": 650,
+      "strokePayload": {
+        "canvasWidth": 600,
+        "canvasHeight": 500,
+        "strokes": [
+          {
+            "width": 24,
+            "points": [
+              {
+                "x": 0.18,
+                "y": 0.86
+              },
+              {
+                "x": 0.36,
+                "y": 0.2
+              },
+              {
+                "x": 0.62,
+                "y": 0.2
+              },
+              {
+                "x": 0.82,
+                "y": 0.86
+              }
+            ]
+          },
+          {
+            "width": 19,
+            "points": [
+              {
+                "x": 0.31,
+                "y": 0.63
+              },
+              {
+                "x": 0.69,
+                "y": 0.63
+              }
+            ]
+          },
+          {
+            "width": 15,
+            "points": [
+              {
+                "x": 0.65,
+                "y": 0.2
+              },
+              {
+                "x": 0.76,
+                "y": 0.31
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "features": {
+    "singleSubstitutions": [
+      {
+        "feature": "ss01",
+        "from": "latin_a",
+        "to": "latin_a_alt"
+      }
+    ],
+    "contextualSubstitutions": [
+      {
+        "target": "latin_a",
+        "lookahead": "latin_b",
+        "replacement": "latin_a_context_alt"
+      }
+    ]
+  }
+}
