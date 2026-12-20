@@ -429,11 +429,9 @@ export function GlyphLibraryWorkspace() {
   });
   const [payloads, setPayloads] = useState<Record<string, StrokePayload | undefined>>({});
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [catalogRecords, sampleRecords, compositionRecords] = await localDatabase.transaction(
+  const fetchData = useCallback(
+    () =>
+      localDatabase.transaction(
         "r",
         localDatabase.glyphCatalog,
         localDatabase.glyphSamples,
@@ -444,7 +442,15 @@ export function GlyphLibraryWorkspace() {
             localDatabase.glyphSamples.toArray(),
             localDatabase.compositionSamples.toArray(),
           ]),
-      );
+      ),
+    [],
+  );
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [catalogRecords, sampleRecords, compositionRecords] = await fetchData();
       setGlyphs(catalogRecords);
       setSamples(sampleRecords);
       setCompositions(compositionRecords);
@@ -453,11 +459,31 @@ export function GlyphLibraryWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchData]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let cancelled = false;
+    const initialize = async () => {
+      try {
+        const [catalogRecords, sampleRecords, compositionRecords] = await fetchData();
+        if (cancelled) return;
+        setGlyphs(catalogRecords);
+        setSamples(sampleRecords);
+        setCompositions(compositionRecords);
+        setError("");
+        setLoading(false);
+      } catch (loadError) {
+        if (cancelled) return;
+        setError(loadError instanceof Error ? loadError.message : "Could not read local handwriting data.");
+        setLoading(false);
+      }
+    };
+
+    void initialize();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchData]);
 
   const rows = useMemo(
     () => buildGlyphLibraryRows(glyphs, samples, threshold),
@@ -670,7 +696,7 @@ export function GlyphLibraryWorkspace() {
 
             <div className="library-filter-grid">
               <label className="library-field library-search-field">
-                <span>Search character, code point or label</span>
+                <span>Search character, code point or metadata</span>
                 <span className="library-search-input-wrap">
                   <Search aria-hidden="true" size={16} />
                   <input

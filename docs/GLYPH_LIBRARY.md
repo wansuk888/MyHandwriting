@@ -4,7 +4,7 @@
 
 The Library reads `glyphCatalog`, `glyphSamples`, `strokePayloads` and `compositionSamples` from the existing IndexedDB database. It does not create demo glyphs, sample counts or composition records.
 
-A glyph catalog record has no independent custom-label field in the current domain model. Search therefore uses the stored character, code point, script, category and mark class; the visible descriptor is derived from script/category metadata.
+A glyph catalog record has no independent custom-label field in the current domain model. Search therefore uses the stored character, code point, script, category and mark class; the visible descriptor is derived from script/category metadata. Coverage is calculated only across entries already present in the user's catalog. Without a target inventory of all expected characters, a missing catalog entry cannot be identified as a missing glyph.
 
 ## Coverage rules
 
