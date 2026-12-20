@@ -97,7 +97,7 @@ async function rebuildWithUpdatedManifest(
   const digest = await crypto.subtle.digest("SHA-256", copy.buffer as ArrayBuffer);
   file.size = data.length;
   file.sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  entries.set("manifest.json", new TextEncoder().encode(JSON.stringify(manifest, null, 2) + "\\n"));
+  entries.set("manifest.json", new TextEncoder().encode(JSON.stringify(manifest, null, 2) + "\n"));
   const bytes = encodeStoredZip([...entries.entries()].map(([name, content]) => ({ name, data: content })));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   return new Blob([buffer], { type: "application/zip" });
@@ -168,7 +168,7 @@ describe("MyHandwriting backup and import", () => {
     const partial = await rebuildWithUpdatedManifest(
       entries,
       "data/stroke-payloads.json",
-      new TextEncoder().encode("[]\\n"),
+      new TextEncoder().encode("[]\n"),
     );
     await expect(inspectBackupFile(asNamedFile(partial), database)).rejects.toThrow(/missing its matching stroke payload/i);
   });
