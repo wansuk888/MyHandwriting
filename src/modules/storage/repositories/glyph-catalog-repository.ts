@@ -1,6 +1,7 @@
 import type { GlyphCatalog, UUID } from "../../glyphs/glyph-types";
 import { assertUuid } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
+import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
 
 export type GlyphCatalogUpdate = Partial<
   Omit<GlyphCatalog, "id" | "createdAt">
@@ -20,7 +21,9 @@ export class DexieGlyphCatalogRepository implements GlyphCatalogRepository {
 
   async create(glyph: GlyphCatalog): Promise<void> {
     assertUuid(glyph.id, "Glyph catalog id");
-    await this.database.glyphCatalog.add(glyph);
+    const saved = { ...glyph, revision: glyph.revision ?? 1 };
+    await this.database.glyphCatalog.add(saved);
+    await enqueueSyncOperation({ entityType: "glyphCatalog", entityId: saved.id, operation: "create", baseRevision: 0, snapshot: { metadata: saved as unknown as Record<string, unknown>, strokePayload: null } }, this.database);
   }
 
   getById(id: UUID): Promise<GlyphCatalog | undefined> {
@@ -41,12 +44,20 @@ export class DexieGlyphCatalogRepository implements GlyphCatalogRepository {
       throw new Error("Glyph catalog record was not found.");
     }
 
-    const updated: GlyphCatalog = { ...current, ...changes, id: current.id };
+    const updated: GlyphCatalog = {
+      ...current,
+      ...changes,
+      id: current.id,
+      revision: (current.revision ?? 0) + 1,
+    };
     await this.database.glyphCatalog.put(updated);
+    await enqueueSyncOperation({ entityType: "glyphCatalog", entityId: id, operation: "update", baseRevision: current.revision ?? 0, snapshot: { metadata: updated as unknown as Record<string, unknown>, strokePayload: null } }, this.database);
     return updated;
   }
 
   async delete(id: UUID): Promise<void> {
+    const existing = await this.database.glyphCatalog.get(id);
+    if (!existing) return;
     await this.database.transaction(
       "rw",
       this.database.glyphCatalog,
@@ -64,5 +75,6 @@ export class DexieGlyphCatalogRepository implements GlyphCatalogRepository {
         await this.database.glyphCatalog.delete(id);
       },
     );
+    await enqueueSyncOperation({ entityType: "glyphCatalog", entityId: id, operation: "delete", baseRevision: existing.revision ?? 0, snapshot: null }, this.database);
   }
 }

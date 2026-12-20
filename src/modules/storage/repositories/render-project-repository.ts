@@ -1,6 +1,7 @@
 import type { RenderProject, UUID } from "../../glyphs/glyph-types";
 import { assertUuid } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
+import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
 
 export interface RenderProjectRepository {
   save(project: RenderProject): Promise<void>;
@@ -24,7 +25,13 @@ export class DexieRenderProjectRepository implements RenderProjectRepository {
     if (!Number.isSafeInteger(project.datasetRevision) || project.datasetRevision < 0) {
       throw new Error("Render project dataset revision must be a non-negative integer.");
     }
-    await this.database.renderProjects.put(project);
+    const current = await this.database.renderProjects.get(project.id);
+    const saved: RenderProject = {
+      ...project,
+      revision: current ? (current.revision ?? 0) + 1 : 1,
+    };
+    await this.database.renderProjects.put(saved);
+    await enqueueSyncOperation({ entityType: "renderProject", entityId: project.id, operation: current ? "update" : "create", baseRevision: current?.revision ?? 0, snapshot: { metadata: saved as unknown as Record<string, unknown>, strokePayload: null } }, this.database);
   }
 
   getById(id: UUID): Promise<RenderProject | undefined> {
@@ -40,6 +47,9 @@ export class DexieRenderProjectRepository implements RenderProjectRepository {
   }
 
   async delete(id: UUID): Promise<void> {
+    const current = await this.database.renderProjects.get(id);
+    if (!current) return;
     await this.database.renderProjects.delete(id);
+    await enqueueSyncOperation({ entityType: "renderProject", entityId: id, operation: "delete", baseRevision: current.revision ?? 0, snapshot: null }, this.database);
   }
 }

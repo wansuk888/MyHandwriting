@@ -11,11 +11,12 @@ import type {
   StrokePayload,
   SyncMetadataRecord,
   SyncOutbox,
+  SyncConflictRecord,
   UUID,
 } from "../glyphs/glyph-types";
 
 export const DATABASE_NAME = "myhandwriting-local";
-export const DATABASE_SCHEMA_VERSION = 2;
+export const DATABASE_SCHEMA_VERSION = 3;
 
 export const SCHEMA_V1 = {
   glyphCatalog: "&id,&codePoint,script,category",
@@ -44,6 +45,11 @@ export const SCHEMA_V2 = {
   syncMetadata: "&key",
 } as const;
 
+export const SCHEMA_V3 = {
+  ...SCHEMA_V2,
+  syncConflicts: "&id,entityType,entityId,createdAt",
+} as const;
+
 export class MyHandwritingDatabase extends Dexie {
   glyphCatalog!: Table<GlyphCatalog, UUID>;
   glyphSamples!: Table<GlyphSample, UUID>;
@@ -55,6 +61,7 @@ export class MyHandwritingDatabase extends Dexie {
   exportJobs!: Table<ExportJob, UUID>;
   syncOutbox!: Table<SyncOutbox, UUID>;
   syncMetadata!: Table<SyncMetadataRecord, string>;
+  syncConflicts!: Table<SyncConflictRecord, UUID>;
 
   constructor(name = DATABASE_NAME) {
     super(name);
@@ -82,6 +89,8 @@ export class MyHandwritingDatabase extends Dexie {
           }
         });
       });
+
+    this.version(3).stores({ ...SCHEMA_V3 });
   }
 }
 

@@ -17,6 +17,7 @@ export interface GlyphCatalog {
   markClass: GlyphMarkClass | null;
   defaultAdvance: number | null;
   createdAt: ISODateTime;
+  revision?: number;
 }
 export interface StrokePoint {
   x: number;
@@ -101,6 +102,7 @@ export interface CollectionSession {
     viewportHeight?: number;
   };
   notes: string | null;
+  revision?: number;
 }
 
 export type RenderConfig = Record<string, unknown>;
@@ -122,6 +124,7 @@ export interface RenderProject {
   renderManifest: RenderManifest | null;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+  revision?: number;
 }
 export interface ExportedFile {
   name: string;
@@ -144,6 +147,7 @@ export interface FontProject {
   exportedFiles: ExportedFile[];
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+  revision?: number;
 }
 export type SyncEntityType =
   | "glyphCatalog"
@@ -153,7 +157,11 @@ export type SyncEntityType =
   | "renderProject"
   | "fontProject";
 export type SyncOperation = "create" | "update" | "delete";
-export type SyncOperationStatus = "pending" | "processing" | "synced" | "failed";
+export type SyncOperationStatus = "pending" | "processing" | "synced" | "failed" | "conflict";
+export interface SyncOperationSnapshot {
+  metadata: Record<string, unknown> | null;
+  strokePayload: Record<string, unknown> | null;
+}
 export interface SyncOutbox {
   id: UUID;
   operationId: UUID;
@@ -167,7 +175,22 @@ export interface SyncOutbox {
   nextAttemptAt: ISODateTime;
   status: SyncOperationStatus;
   lastErrorCode: string | null;
+  snapshotCaptured?: boolean;
+  snapshot?: SyncOperationSnapshot | null;
 }
+export interface SyncConflictRecord {
+  id: UUID;
+  operationId: UUID;
+  entityType: SyncEntityType;
+  entityId: UUID;
+  baseRevision: number;
+  remoteRevision: number;
+  localSnapshot: Record<string, unknown> | null;
+  remoteSnapshot: Record<string, unknown> | null;
+  localPayloadPath?: string | null;
+  createdAt: ISODateTime;
+}
+
 export interface ExportJob {
   id: UUID;
   createdAt: ISODateTime;

@@ -118,3 +118,21 @@ See `docs/STUDIO_EXPORT.md` for rendering decisions, export behavior, dependenci
 ### Export limitations and verification
 
 PNG and SVG export the selected page; PDF exports all pages. PDF stores glyphs as vector outlines, not selectable Unicode text. Browser download behavior and visual output still require manual verification on Android Chrome and iPadOS Safari. No upload or cloud transfer is performed.
+
+
+## Prompt 09 — Optional Supabase Cloud Backup and Sync
+
+Implemented:
+- Added an optional browser Supabase client using only the Project URL and publishable key. Email magic-link connection uses PKCE; no privileged key is included in browser code.
+- Added explicit opt-in consent, data disclosure, account binding, enable/disable, disconnect, cloud-only deletion, manual sync, status counts, and conflict choices in Settings.
+- Kept Local IndexedDB as the working store. Outbox operations are created only while Sync is enabled; local capture, library, renderer, and Studio remain available without Supabase configuration.
+- Added immutable per-operation snapshots, stable operation IDs, revision checks, exponential retry with jitter, interrupted-operation recovery, tombstones, and conflict snapshots.
+- Added cross-device pull/restore for catalog, glyph samples, raw strokes, compositions, collection sessions, render projects, and font project metadata.
+- Added migration for owner-scoped sync projects/entities/operations, an idempotent SECURITY INVOKER apply function, and a private Storage bucket with owner-folder policies.
+- Added an SQL security contract and unit tests for opt-in queue behavior, snapshots, retry bounds, and local schema migration.
+
+### Deployment dependency and verification boundary
+
+No dedicated MyHandwriting Supabase project was present in the connected Supabase workspace, so no unrelated project was reused and the migration was not applied remotely. Live email Auth, two-user RLS isolation, Storage permissions, partial upload recovery, and cross-device restore still require a dedicated project and the manual matrix in docs/CLOUD_SYNC.md.
+
+See docs/CLOUD_SYNC.md for required environment variables, setup, privacy, operations, and live verification.

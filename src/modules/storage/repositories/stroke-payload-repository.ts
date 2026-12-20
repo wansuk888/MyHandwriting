@@ -2,6 +2,7 @@ import type { StrokePayload, UUID } from "../../glyphs/glyph-types";
 import { assertUuid, createIsoTimestamp } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
 import { validateStrokePayload } from "./stroke-validation";
+import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
 
 export type StrokePayloadUpdate = Partial<
   Pick<
@@ -80,7 +81,7 @@ export class DexieStrokePayloadRepository implements StrokePayloadRepository {
   }
 
   async update(id: UUID, changes: StrokePayloadUpdate): Promise<StrokePayload> {
-    return this.database.transaction(
+    const result = await this.database.transaction(
       "rw",
       this.database.glyphSamples,
       this.database.strokePayloads,
@@ -105,19 +106,32 @@ export class DexieStrokePayloadRepository implements StrokePayloadRepository {
         validateStrokePayload(updated);
 
         await this.database.strokePayloads.put(updated);
-        await this.database.glyphSamples.put({
+        const updatedSample = {
           ...sample,
           updatedAt: createIsoTimestamp(),
           revision: sample.revision + 1,
-        });
+        };
+        await this.database.glyphSamples.put(updatedSample);
 
-        return updated;
+        return { updated, baseRevision: sample.revision, updatedSample };
       },
     );
+    await enqueueSyncOperation({
+      entityType: "glyphSample",
+      entityId: result.updated.sampleId,
+      operation: "update",
+      baseRevision: result.baseRevision,
+      payloadRef: result.updated.id,
+      snapshot: {
+        metadata: result.updatedSample as unknown as Record<string, unknown>,
+        strokePayload: result.updated as unknown as Record<string, unknown>,
+      },
+    }, this.database);
+    return result.updated;
   }
 
   async delete(id: UUID): Promise<void> {
-    await this.database.transaction(
+    const result = await this.database.transaction(
       "rw",
       this.database.glyphSamples,
       this.database.strokePayloads,
@@ -133,14 +147,32 @@ export class DexieStrokePayloadRepository implements StrokePayloadRepository {
         }
 
         const now = createIsoTimestamp();
-        await this.database.glyphSamples.put({
+        const deletedSample = {
           ...sample,
-          status: "deleted",
+          status: "deleted" as const,
           deletedAt: sample.deletedAt ?? now,
           updatedAt: now,
           revision: sample.revision + 1,
-        });
+        };
+        await this.database.glyphSamples.put(deletedSample);
+        return {
+          sampleId: sample.id,
+          baseRevision: sample.revision,
+          snapshot: {
+            metadata: deletedSample as unknown as Record<string, unknown>,
+            strokePayload: payload as unknown as Record<string, unknown>,
+          },
+        };
       },
     );
+    if (result) {
+      await enqueueSyncOperation({
+        entityType: "glyphSample",
+        entityId: result.sampleId,
+        operation: "delete",
+        baseRevision: result.baseRevision,
+        snapshot: result.snapshot,
+      }, this.database);
+    }
   }
 }

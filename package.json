@@ -24,7 +24,8 @@
     "harfbuzzjs": "1.6.4",
     "unicode-segmenter": "0.17.3",
     "jspdf": "4.2.1",
-    "svg2pdf.js": "2.9.0"
+    "svg2pdf.js": "2.9.0",
+    "@supabase/supabase-js": "2.120.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

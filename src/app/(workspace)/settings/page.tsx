@@ -1,6 +1,7 @@
 import { Monitor, ShieldCheck } from "lucide-react";
 import { ThemeControl } from "@/components/app-shell/theme-control";
 import { Card } from "@/components/ui/card";
+import { CloudSyncSettings } from "@/components/settings/cloud-sync-settings";
 
 export default function SettingsPage() {
   return (
@@ -10,7 +11,7 @@ export default function SettingsPage() {
           <p className="eyebrow">PREFERENCES</p>
           <h1>Settings</h1>
           <p className="page-description">
-            Choose how the workspace looks. Other settings will appear as their features are built.
+            Manage appearance, privacy, and optional Cloud Sync for this device.
           </p>
         </div>
       </div>
@@ -47,14 +48,15 @@ export default function SettingsPage() {
             <div>
               <strong>Local-first foundation</strong>
               <p>
-                Data collection and cloud sync are not implemented yet. This foundation does not
-                upload handwriting samples to a cloud service.
+                Handwriting data stays in this browser unless you connect an account and explicitly enable Cloud Sync.
               </p>
             </div>
             <span className="settings-tag">Local only</span>
           </div>
         </Card>
       </section>
+
+      <CloudSyncSettings />
     </section>
   );
 }

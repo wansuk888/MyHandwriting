@@ -7,6 +7,7 @@ import type {
 import { assertUuid, createIsoTimestamp } from "../id";
 import { localDatabase, type MyHandwritingDatabase } from "../db";
 import { validateStrokePayload } from "./stroke-validation";
+import { enqueueSyncOperation } from "../../sync/sync-outbox-repository";
 
 export type GlyphSampleUpdate = Partial<
   Pick<
@@ -54,6 +55,11 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
     }
 
     validateStrokePayload(payload);
+    const savedSample: GlyphSample = {
+      ...sample,
+      deletedAt: sample.deletedAt ?? null,
+      updatedAt: sample.updatedAt || sample.createdAt,
+    };
 
     await this.database.transaction(
       "rw",
@@ -66,14 +72,21 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
           throw new Error("The referenced glyph catalog record does not exist.");
         }
 
-        await this.database.glyphSamples.add({
-          ...sample,
-          deletedAt: sample.deletedAt ?? null,
-          updatedAt: sample.updatedAt || sample.createdAt,
-        });
+        await this.database.glyphSamples.add(savedSample);
         await this.database.strokePayloads.add(payload);
       },
     );
+    await enqueueSyncOperation({
+      entityType: "glyphSample",
+      entityId: sample.id,
+      operation: "create",
+      baseRevision: 0,
+      payloadRef: payload.id,
+      snapshot: {
+        metadata: savedSample as unknown as Record<string, unknown>,
+        strokePayload: payload as unknown as Record<string, unknown>,
+      },
+    }, this.database);
   }
 
   getById(id: UUID): Promise<GlyphSample | undefined> {
@@ -113,9 +126,10 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
   }
 
   async update(id: UUID, changes: GlyphSampleUpdate): Promise<GlyphSample> {
-    return this.database.transaction(
+    const result = await this.database.transaction(
       "rw",
       this.database.glyphSamples,
+      this.database.strokePayloads,
       async () => {
         const current = await this.database.glyphSamples.get(id);
         if (!current) {
@@ -140,9 +154,22 @@ export class DexieGlyphSampleRepository implements GlyphSampleRepository {
         };
 
         await this.database.glyphSamples.put(updated);
-        return updated;
+        const payload = await this.database.strokePayloads.get(updated.strokePayloadId);
+        return { updated, baseRevision: current.revision, payload };
       },
     );
+    await enqueueSyncOperation({
+      entityType: "glyphSample",
+      entityId: id,
+      operation: result.updated.status === "deleted" ? "delete" : "update",
+      baseRevision: result.baseRevision,
+      payloadRef: result.updated.strokePayloadId,
+      snapshot: {
+        metadata: result.updated as unknown as Record<string, unknown>,
+        strokePayload: result.payload as unknown as Record<string, unknown> | undefined ?? null,
+      },
+    }, this.database);
+    return result.updated;
   }
 
   softDelete(id: UUID): Promise<GlyphSample> {
