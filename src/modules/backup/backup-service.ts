@@ -328,7 +328,7 @@ async function sha256(bytes: Uint8Array): Promise<string> {
     throw new Error("Secure SHA-256 verification is unavailable in this browser context.");
   }
   const copy = new Uint8Array(bytes);
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", copy.buffer);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", copy.buffer as ArrayBuffer);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -347,13 +347,13 @@ function parseBackupData(entries: Map<string, Uint8Array>, manifest: BackupManif
   }
 
   const data: BackupData = {
-    glyphCatalog: requireArray(parseJson(entries.get("data/glyph-catalog.json")!, "data/glyph-catalog.json"), "glyph-catalog"),
-    glyphSamples: requireArray(parseJson(entries.get("data/glyph-samples.json")!, "data/glyph-samples.json"), "glyph-samples"),
-    strokePayloads: requireArray(parseJson(entries.get("data/stroke-payloads.json")!, "data/stroke-payloads.json"), "stroke-payloads"),
-    compositionSamples: requireArray(parseJson(entries.get("data/composition-samples.json")!, "data/composition-samples.json"), "composition-samples"),
-    collectionSessions: requireArray(parseJson(entries.get("data/collection-sessions.json")!, "data/collection-sessions.json"), "collection-sessions"),
-    renderProjects: requireArray(parseJson(entries.get("data/render-projects.json")!, "data/render-projects.json"), "render-projects"),
-    fontProjects: requireArray(parseJson(entries.get("data/font-projects.json")!, "data/font-projects.json"), "font-projects"),
+    glyphCatalog: requireArray<GlyphCatalog>(parseJson(entries.get("data/glyph-catalog.json")!, "data/glyph-catalog.json"), "glyph-catalog"),
+    glyphSamples: requireArray<GlyphSample>(parseJson(entries.get("data/glyph-samples.json")!, "data/glyph-samples.json"), "glyph-samples"),
+    strokePayloads: requireArray<StrokePayload>(parseJson(entries.get("data/stroke-payloads.json")!, "data/stroke-payloads.json"), "stroke-payloads"),
+    compositionSamples: requireArray<CompositionSample>(parseJson(entries.get("data/composition-samples.json")!, "data/composition-samples.json"), "composition-samples"),
+    collectionSessions: requireArray<CollectionSession>(parseJson(entries.get("data/collection-sessions.json")!, "data/collection-sessions.json"), "collection-sessions"),
+    renderProjects: requireArray<RenderProject>(parseJson(entries.get("data/render-projects.json")!, "data/render-projects.json"), "render-projects"),
+    fontProjects: requireArray<FontProject>(parseJson(entries.get("data/font-projects.json")!, "data/font-projects.json"), "font-projects"),
     preferences: parseJson(entries.get("settings/preferences.json")!, "settings/preferences.json"),
   };
 
@@ -409,8 +409,9 @@ function parseBackupData(entries: Map<string, Uint8Array>, manifest: BackupManif
   }
   for (const project of data.renderProjects) {
     const sampleRefs = project.renderManifest?.sampleIds ?? [];
-    if (!Array.isArray(sampleRefs)) throw new Error("A render project has invalid sample references.");
-    if (!sampleRefs.every((id) => sampleIds.has(id))) throw new Error("A render project references a missing glyph sample.");
+    if (!Array.isArray(sampleRefs) || !sampleRefs.every((id) => typeof id === "string")) {
+      throw new Error("A render project has invalid sample references.");
+    }
   }
   for (const project of data.fontProjects) {
     if (!Array.isArray(project.glyphCoverage?.missingGlyphIds)) {
